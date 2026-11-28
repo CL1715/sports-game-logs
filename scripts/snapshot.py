@@ -72,7 +72,10 @@ async def main():
             # newest pre-game snapshot wins; games already started are never in `live`, so they stay frozen
             keyed = {(r[0], r[1], r[2], r[13]): r for r in rows}
             for r in live:
-                r.append(version)  # remember which model made each live projection
+                if len(r) < 18:
+                    r.append(version)  # remember which model made each live projection
+                else:
+                    r[17] = version
                 keyed[(r[0], r[1], r[2], 1)] = r
             rows = sorted(keyed.values(), key=lambda r: (r[0], r[1], r[2]))
             with open(path, "w") as f:

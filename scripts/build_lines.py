@@ -29,12 +29,6 @@ PP_LEAGUE = {"nba": 7, "nfl": 9}
 PP_STAT = {"nba": {"Points": "PTS", "Rebounds": "REB", "Assists": "AST", "3-PT Made": "3PM", "Pts+Rebs+Asts": "PRA"},
            "nfl": {"Pass Yards": "PYD", "Pass TDs": "PTD", "Rush Yards": "RYD", "Receiving Yards": "RECYD",
                    "Receptions": "REC", "Rush+Rec Yds": "R+R YDS"}}
-KS_STAT = {"nba": [("three", "3PM"), ("3-point", "3PM"), ("3pt", "3PM"), ("points", "PTS"), ("rebounds", "REB"), ("assists", "AST")],
-           "nfl": [("passing yards", "PYD"), ("pass yards", "PYD"), ("passing touchdowns", "PTD"), ("passing tds", "PTD"),
-                   ("rushing yards", "RYD"), ("rush yards", "RYD"), ("receiving yards", "RECYD"), ("rec yards", "RECYD"),
-                   ("receptions", "REC")]}
-KS_SKIP = ("series", "season", "leader", "protected", "first round", "highest", "every", "finals", "playoff", "quarter",
-           "half", "combo", "parlay", "mvp", "award", "total points", "team")
 
 
 def fetch(url):
@@ -75,8 +69,15 @@ def match(by_name, abbr, name, team=None):
 
 
 def prizepicks(lg, by_name, abbr):
-    url = f"https://api.prizepicks.com/projections?league_id={PP_LEAGUE[lg]}&per_page=2000&single_stat=true&game_mode=pickem"
-    js = fetch(url)
+    js, err = None, None
+    for host in ("partner-api.prizepicks.com", "api.prizepicks.com"):
+        try:
+            js = fetch(f"https://{host}/projections?league_id={PP_LEAGUE[lg]}&per_page=2000&single_stat=true")
+            break
+        except Exception as e:  # noqa: BLE001
+            err = e
+    if js is None:
+        raise err
     people = {x["id"]: x.get("attributes", {}) for x in js.get("included", []) if x.get("type") == "new_player"}
     out = []
     for x in js.get("data", []):
@@ -96,20 +97,15 @@ def prizepicks(lg, by_name, abbr):
     return out
 
 
+# Only the plain single-game player prop ladders. Kalshi also lists combos (PA, PR, RA), head-to-head, "precise",
+# escalator, season and series markets under similar names, so the tickers are whitelisted.
+KS_SERIES = {"nba": [("KXNBAPTS", "PTS"), ("KXNBAREB", "REB"), ("KXNBAAST", "AST"), ("KXNBA3PT", "3PM"), ("KXNBAPRA", "PRA")],
+             "nfl": [("KXNFLPASSYDS", "PYD"), ("KXNFLRSHYDS", "RYD"), ("KXNFLRECYDS", "RECYD"), ("KXNFLREC", "REC"),
+                     ("KXNFLPASSTDS", "PTD"), ("KXNFLRRYDS", "R+R YDS")]}
+
+
 def kalshi_series(lg):
-    js = fetch("https://api.elections.kalshi.com/trade-api/v2/series?category=Sports")
-    want = ("nba", "pro basketball") if lg == "nba" else ("nfl", "pro football")
-    found = []
-    for s in js.get("series", []):
-        t, title = s.get("ticker", ""), (s.get("title") or "").lower()
-        if not t.upper().startswith("KX" + lg.upper()) and not any(w in title for w in want):
-            continue
-        if "wnba" in title or t.upper().startswith("KXWNBA") or any(k in title for k in KS_SKIP):
-            continue
-        stat = next((v for k, v in KS_STAT[lg] if k in title), None)
-        if stat and ("player" in title or re.search(r"(PTS|REB|AST|3PT|YDS|REC|TD)", t.upper())):
-            found.append((t, stat))
-    return found
+    return KS_SERIES[lg]
 
 
 MON = {m: i for i, m in enumerate(["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"], 1)}
@@ -118,11 +114,15 @@ MON = {m: i for i, m in enumerate(["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JU
 def kalshi(lg, by_name, abbr):
     out = []
     series = kalshi_series(lg)
-    print(f"{lg}: kalshi series {series}")
     for ticker, stat in series:
         cursor, markets = "", []
         for _ in range(10):
-            js = fetch(f"https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker={ticker}&status=open&limit=1000" + (f"&cursor={cursor}" if cursor else ""))
+            time.sleep(0.6)  # stay under Kalshi's public rate limit
+            try:
+                js = fetch(f"https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker={ticker}&status=open&limit=1000" + (f"&cursor={cursor}" if cursor else ""))
+            except Exception as e:  # noqa: BLE001
+                print(f"{lg}: kalshi {ticker} failed ({e})")
+                break
             markets += js.get("markets", [])
             cursor = js.get("cursor")
             if not cursor:
@@ -167,7 +167,9 @@ def main():
                 saved = json.load(f)
         except (OSError, ValueError):
             saved = {"rows": {}}
-        rows = saved.setdefault("rows", {})
+        if saved.get("v") != 2:  # v1 mixed in combo and head-to-head Kalshi markets
+            saved = {"v": 2, "rows": {}}
+        rows = saved["rows"]
         d, by_name, abbr, start = load_base(lg)
         for src, fn in (("pp", prizepicks), ("ks", kalshi)):
             try:

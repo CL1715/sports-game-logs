@@ -258,6 +258,8 @@ tr.dnp td{color:var(--mut)}
 .hero{color:var(--tink);background:linear-gradient(120deg,var(--tc),color-mix(in oklab,var(--tc) 60%,black));padding-block:clamp(20px,3vw,34px)}
 .hero h1{margin:0}.hero p{margin:4px 0 0;opacity:.85}
 .hwrap{max-width:1440px;margin:0 auto;padding:clamp(16px,2.4vw,28px) max(4vw,16px) 40px;display:flex;flex-direction:column;gap:22px}
+.hgm{display:inline-flex;gap:4px;margin-right:6px}.hgm i{font:700 12px/1 "Barlow Condensed",sans-serif;font-style:normal;padding:3px 5px;border-radius:5px;background:var(--soft)}.hgm i.up{color:var(--good);background:color-mix(in oklab,var(--good) 12%,transparent)}.hgm i.dn{color:var(--bad)}
+.hcols>div>section+section{margin-top:22px}
 .hcols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
 .day{display:flex;align-items:baseline;gap:10px;font-size:22px;margin:4px 0 10px}.day small{font:500 14px Barlow,sans-serif;color:var(--mut)}
 .day:not(:first-child){margin-top:20px}
@@ -357,6 +359,8 @@ td.tc{font-weight:700}
 .ctx span[data-tip],.inj .flag[data-tip]{text-decoration:underline dotted;text-underline-offset:3px}
 .dvrow[data-tip]:hover{background:var(--soft);border-radius:8px}
 /* matchup */
+.dvh{margin-top:26px}
+#hspot .hsb{display:flex;gap:10px;align-items:center;background:color-mix(in oklab,var(--good) 10%,var(--soft));border-left:4px solid var(--good);border-radius:0 10px 10px 0;padding:10px 14px;margin:6px 0 12px;font-size:15px}
 .dvp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.5vw,24px);margin-bottom:22px}
 .mu-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 18px;border-radius:14px;margin-bottom:14px;background:var(--soft);border-left:6px solid var(--mut)}
 .mu-head.v-great,.mu-head.v-good{background:color-mix(in oklab,var(--good) 10%,var(--card));border-left-color:var(--good)}
@@ -522,7 +526,6 @@ td.tc{font-weight:700}
   <main class="col-main" id="colMain">
     <div class="ptabs" id="ptabs" role="tablist"><button type="button" data-t="ov" aria-pressed="true">Overview</button><button type="button" data-t="adv" aria-pressed="false">Advanced</button></div>
     <section class="blk rv on" id="advBox"></section>
-    <section class="blk rv proj" id="projBox" hidden></section>
     <section class="blk rv stats" id="recBox">
       <div class="ctl"><div class="grp" id="statGrp" aria-label="Stat"></div></div>
       <div class="ctl">
@@ -536,22 +539,25 @@ td.tc{font-weight:700}
       <div class="avgs" id="recAvg"></div>
       <div class="scroll"><table id="recTbl"></table></div>
     </section>
-    <section class="blk rv" id="lineBox"></section>
-    <section class="blk rv" id="splitBox"></section>
-    <section class="blk rv" id="wwBox"></section>
     <section class="blk rv match">
       <div class="head">
         <div><h2 id="vsTitle">Matchup</h2><p class="sub" id="vsSub"></p></div>
         <label class="grp"><span>Opponent</span><select id="opp" aria-label="Opponent"></select></label>
       </div>
-      <div class="dvp" id="dvp"></div>
+      <div id="hspot"></div>
       <h3 id="histTitle">His games against them</h3>
   <p class="plain" id="histPlain"></p>
       <p class="sub" id="histSub"></p>
       <div class="cmp" id="vsCmp"></div>
       <div class="fig" id="vsFig"><svg id="vsSvg" role="img" aria-label="Games against opponent chart"></svg></div>
       <div class="scroll" style="margin-top:14px"><table id="vsTbl"></table></div>
+      <h3 class="dvh">How they defend his position</h3>
+      <div class="dvp" id="dvp"></div>
     </section>
+    <section class="blk rv proj" id="projBox" hidden></section>
+    <section class="blk rv" id="lineBox"></section>
+    <section class="blk rv" id="splitBox"></section>
+    <section class="blk rv" id="wwBox"></section>
   </main>
   <aside class="col-side" id="side">
     <div class="ticket" id="ticket" hidden></div>
@@ -954,7 +960,7 @@ function renderSplits(){
 
 // model v2 settings, tuned on this season's back-test (see the Accuracy page)
 // v3: NBA adds per-minute x projected minutes (mw) and a light teammates-out shift (ab); NFL adds teammates-out and a backup-QB penalty (qb). Pace (dp) tested and left off.
-const GPL={nba:{wr:.3,ws:.6,wl:.1,dm:.25,dl:0,dr:0,dor:0,med:0,mw:.5,ab:.1,dp:0,qb:1},nfl:{wr:.3,ws:.6,wl:.1,dm:.25,dl:.25,dr:.25,dor:.25,med:.5,mw:0,ab:.1,dp:0,qb:.7}};
+const GPL={nba:{wr:.3,ws:.6,wl:.25,dm:.25,dl:0,dr:0,dor:0,med:0,mw:.5,ab:.1,dp:0,qb:1},nfl:{wr:.3,ws:.6,wl:.1,dm:.25,dl:.25,dr:.25,dor:.25,med:.5,mw:0,ab:.1,dp:0,qb:.7}};
 // ---- v3 pieces: who is missing tonight, team pace
 let BT_PLAYED=null;const PACEC={};
 function recentlyActive(q,t){const gs=teamGames(t,[curSeason()]).slice(-5).map(x=>x.g);if(gs.length<3)return false;const s=new Set(q.g.filter(r=>!isDNP(r)).map(r=>r[0]));return gs.filter(g=>s.has(g)).length>=2}
@@ -1142,6 +1148,7 @@ function renderMatchup(){
   
   const vr=P.g.filter(r=>r[2]===st.opp),vp=played(vr),vv=vp.map(fn),all=played(P.g);
   $('histTitle').textContent=`His games against the ${o?nick(o):''}`;
+  {const sp=spotOf(P),h=sp&&sp.nc.opp===st.opp?sp.hist:null;$('hspot').innerHTML=h?`<div class="hsb"><span class="bdg acc">History spot</span><span>${esc(statName(h.k))}: <b>${f1(h.avg)}</b> avg in ${h.n} games vs them (topped tonight's ${f1(h.pr.proj)} projection in ${Math.round(h.over*h.n)}). Listed on the home page.</span></div>`:''}
   {const lab=statDef()[1].toLowerCase(),a=mean(vv),u=mean(playerWin().map(fn)),d=a-u,lw=LOWER.has(k);
    $('histPlain').innerHTML=vp.length?`In <b>${vp.length}</b> game${vp.length>1?'s':''} against them he's averaged <b>${f1(a)} ${esc(lab)}</b>, ${Math.abs(d)<Math.max(.05*Math.abs(u),.2)?'about the same as':`<b class="${(d>0)!==lw?'up':'dn'}">${f1(Math.abs(d))} ${d>0?'more':'fewer'}</b> than`} his usual ${f1(u)}.${vp.length<3?' That\'s a small sample, so lean on the matchup numbers above more.':''}`:''}
   $('histSub').innerHTML=`${vp.length} game${vp.length===1?'':'s'} since ${esc(since())}${vr.length>vp.length?`, ${vr.length-vp.length} missed`:''}${vp.length?' &nbsp; '+legend(mean(playerWin().map(fn)),'his usual'):''}`;
@@ -1317,6 +1324,16 @@ function injOf(p){const list=injFor(p.t);if(!list)return null;const k=norm(p.n);
 const isOut=i=>i&&/^out|reserve|doubt|suspend/i.test(i.s);
 
 // projection summary for any player (cached per league + player)
+// History spots: he's played this opponent 2+ times recently (NBA: last 365 days, NFL: last two years),
+// averaged at least 10% above tonight's standard projection against them, and topped it in 60%+ of those games.
+const HWIN={nba:365,nfl:730};
+function histVs(p,opp,sd,proj,k){
+  if(!(proj>0))return null;const now=Date.now(),win=HWIN[L]*864e5,fn=sd[2];
+  const g=p.g.filter(r=>r[2]===opp&&!isDNP(r)&&now-Date.parse(D.games[r[0]][0]+'T12:00Z')<=win&&Date.parse(D.games[r[0]][0]+'T12:00Z')<now);
+  if(g.length<2)return {n:g.length,ok:false};
+  const vals=g.map(fn),avg=mean(vals),over=mean(vals.map(x=>x>proj?1:0)),ok=avg>=proj*1.1&&over>=.6&&avg>=((KEYS[L].min||{})[k]||0);
+  return {n:g.length,avg,over,ok,score:(avg/proj-1)*Math.min(g.length,4)/4,games:g.slice(-4).map(r=>[D.games[r[0]][0],fn(r),r[3]])};
+}
 function spotOf(p){
   const key=L+'|'+p.id;if(key in SPOT)return SPOT[key];
   return SPOT[key]=withP(p,()=>{
@@ -1326,8 +1343,9 @@ function spotOf(p){
       const avg=mean(cur.map(sd[2])),recA=mean(cur.slice(-cfg().projN).map(sd[2]));
       // edge = situational adjustments (matchup, home/away, rest) x dampened recent form; ignores last-season regression
       const sit=pr.base>0?pr.proj/pr.base:1,form=avg>0?clamp(1+.5*(recA/avg-1),.9,1.1):1,edge=sit*form-1;
-      out.stats[k]={sd,pr,avg,edge,sit,form};
+      out.stats[k]={sd,pr,avg,edge,sit,form,h:histVs(p,nc.opp,sd,pr.proj,k)};
       if(K.keys(p).includes(k)&&avg>=(K.min[k]||0)&&(!out.best||edge>out.best.edge))out.best={k,sd,pr,avg,edge}}
+    for(const k of K.keys(p)){const x=out.stats[k];if(x&&x.h&&x.h.ok&&x.avg>=(K.min[k]||0)&&(!out.hist||x.h.score>out.hist.score))out.hist={k,...x.h,sd:x.sd,pr:x.pr}}
     const sh=K.show(p).map(k=>out.stats[k]).filter(Boolean);out.score=sh.length?mean(sh.map(x=>x.edge)):0;
     const f=sh[0];if(f){const rec=cur.slice(-cfg().projN);out.hot=mean(rec.map(f.sd[2]))>f.avg*1.12&&rec.length>=3;out.cold=mean(rec.map(f.sd[2]))<f.avg*.88&&rec.length>=3}
     return out})}
@@ -1446,6 +1464,13 @@ function renderHome(){
     const st_=s.stats[b.k],tip=T(`${b.sd[1]}: ${f1(b.pr.proj)} projected`,['Season average',f1(b.avg)],...b.pr.adj.map(a=>[a[0],a[1],a[2]]),['Recent form',pctS(st_.form),st_.form>=1?'up':'dn'],['Situational edge',`+${Math.round(b.edge*100)}%`,'up'],['Floor · upside',`${f1(b.pr.floor)} · ${f1(b.pr.up)}`]);
     return `<a class="fav in" style="animation-delay:${i*40}ms;--tcb:#${esc(D.teams[p.t].c)}" href="#p-${L}-${encodeURIComponent(p.id)}"><span class="fr">${i+1}</span><span class="fw"><b>${esc(p.n)}</b><small>${esc(D.teams[p.t].a)} ${s.nc.home?'vs':'@'} ${esc(o.a)} · ${esc(p.p)}${mi?` · <em style="color:${SCOL(mi.s)}">${esc(mi.s)}</em>`:''}</small><span class="rs">${rs.map(([t,tp])=>chip(t,tp)).join('')}</span></span>
       <span class="fs" tabindex="0" data-tip="${esc(tip)}"><small>${esc(statName(b.k))}</small><b>${f1(b.pr.proj)}</b><em class="up">+${Math.round(b.edge*100)}% edge · ${f1(b.avg)} avg</em><span class="em"><i style="width:${Math.min(100,Math.round(b.edge/.35*100))}%"></i></span></span></a>`}).join(''):`<p class="quiet">No standout spots in the next few days yet.</p>`;
+  // history spots
+  const hs=cands.map(p=>[p,spotOf(p)]).filter(([,s])=>s&&s.hist).sort((x,y)=>y[1].hist.score-x[1].hist.score).slice(0,12);
+  const favIds=new Set(spots.map(([p])=>p.id));
+  const histHtml=hs.length?hs.map(([p,s],i)=>{const h=s.hist,sa=s.stats[h.k].avg,o=D.teams[s.nc.opp],mi=injOf(p);
+    const tip=T(`${h.sd[1]} vs the ${nick(o)}`,['Games vs them',`${h.n} (last ${L==='nba'?'12 months':'two years'})`],['His avg vs them',f1(h.avg),'up'],['Standard projection',f1(h.pr.proj)],['Lean',f1(h.pr.lean)],['Season avg',f1(sa)],['Topped the projection',`${Math.round(h.over*h.n)} of ${h.n}`],...h.games.map(g=>[g[0].slice(5),`${fv(g[1])}${g[2]?' (home)':' (away)'}`]),'~Back-test note: past games against a team only slightly predict the next one (NBA) and not at all in the NFL. Use this as a lead to dig into, alongside the matchup and the lean.');
+    return `<a class="fav in" style="animation-delay:${i*40}ms;--tcb:#${esc(D.teams[p.t].c)}" href="#p-${L}-${encodeURIComponent(p.id)}"><span class="fr">${i+1}</span><span class="fw"><b>${esc(p.n)}</b><small>${esc(D.teams[p.t].a)} ${s.nc.home?'vs':'@'} ${esc(o.a)} · ${esc(p.p)}${mi?` · <em style="color:${SCOL(mi.s)}">${esc(mi.s)}</em>`:''}</small><span class="rs"><span class="hgm">${h.games.map(g=>`<i class="${g[1]>h.pr.proj?'up':'dn'}">${fv(g[1])}</i>`).join('')}</span>${favIds.has(p.id)?chip('Also favorable','',''):''}</span></span>
+      <span class="fs" tabindex="0" data-tip="${esc(tip)}"><small>${esc(statName(h.k))} vs ${esc(o.a)}</small><b>${f1(h.avg)}</b><em class="up">${h.n} games · proj ${f1(h.pr.proj)}</em><span class="em"><i style="width:${Math.min(100,Math.round(h.score/.5*100))}%"></i></span></span></a>`}).join(''):`<p class="quiet">No one with 2+ strong recent games against tonight's opponent right now.</p>`;
   // starred
   const sp=stars().map(id=>D.players.find(p=>String(p.id)===id)).filter(Boolean);
   const starHtml=sp.length?sp.map(p=>{const s=spotOf(p),mi=injOf(p),K=KEYS[L].show(p),ng=nextGame(p.t),o=ng?D.teams[ng[1]===p.t?ng[2]:ng[1]]:null;
@@ -1456,7 +1481,8 @@ function renderHome(){
   const strip=`<div class="hstrip"><div><b>${games.length}</b><small>upcoming game${games.length===1?'':'s'}</small></div>${nextG?`<a href="#${gameKey(nextG)}"><b>${esc(until(nextG[0])||fmtTime(nextG[0]))}</b><small>next: ${esc(D.teams[nextG[2]].a)} @ ${esc(D.teams[nextG[1]].a)}</small></a>`:''}${top?`<a href="#p-${L}-${encodeURIComponent(top[0].id)}"><b>+${Math.round(top[1].best.edge*100)}%</b><small>top spot: ${esc(top[0].n)}</small></a>`:''}<div><b>${sp.length}</b><small>starred</small></div></div>`;
   $('homeView').innerHTML=`<div class="band hero">${heroArt()}<div class="wrap"><h1>${c.name} ${L==='nba'?'slate':'this week'}</h1><p>${esc(c.thru(D))}</p>${strip}</div></div>
   <div class="hwrap">${forYou()}<section class="blk">${dayHtml}</section>
-  <div class="hcols"><section class="blk rv"><h2>Favorable spots</h2><p class="sub">Ranked by situational edge: how much the matchup, home or away, rest and recent form push a stat above his normal level. Hover the chips and numbers for the why.</p>${favHtml}</section>
+  <div class="hcols"><div><section class="blk rv"><h2>History spots</h2><p class="sub">Players who've faced tonight's opponent ${L==='nba'?'2+ times in the last year':'2+ times in the last two years'}, averaged 10%+ above tonight's projection against them, and beat it in most of those games. The small numbers are those games, newest last.</p>${histHtml}</section>
+  <section class="blk rv"><h2>Favorable spots</h2><p class="sub">Ranked by situational edge: how much the matchup, home or away, rest and recent form push a stat above his normal level. Hover the chips and numbers for the why.</p>${favHtml}</section></div>
   <section class="blk rv"><h2>Starred</h2><p class="sub">Your followed ${c.name} players and their projections for the next game.</p>${starHtml}</section></div></div>`;
 }
 $('homeView').addEventListener('click',e=>{const b=e.target.closest('[data-unstar]');if(!b)return;e.preventDefault();const s=stars(),i=s.indexOf(b.dataset.unstar);if(i>=0)s.splice(i,1);save();renderHome();reveal($('homeView'))});
@@ -1547,7 +1573,7 @@ function tape(a,h){
 }
 
 // ---------------- projection export (used by the hourly snapshot job and the backtest)
-const MODEL_V='m4';
+const MODEL_V='m5';
 window.__glModelVersion=MODEL_V;
 function resetCaches(){for(const k in SPOT)delete SPOT[k];for(const k in DEFC)delete DEFC[k];for(const k in PACEC)delete PACEC[k];buildTG();buildTGS()}
 function isStarter(p){
@@ -1560,7 +1586,7 @@ function exportRows(cands,date,src){
   const out=[],withBest=[];
   for(const p of cands){const s=spotOf(p);if(!s)continue;withBest.push([p,s]);
     for(const k in s.stats){const x=s.stats[k];
-      out.push([date,String(p.id),k,+x.pr.floor.toFixed(2),+x.pr.proj.toFixed(2),+x.pr.up.toFixed(2),+x.avg.toFixed(2),+x.edge.toFixed(4),+s.score.toFixed(4),0,s.best&&s.best.k===k?1:0,isStarter(p)?1:0,+roleOf(p).toFixed(1),src,s.nc.opp,s.nc.home?1:0,p.p,MODEL_V,+x.pr.lean.toFixed(2)])}}
+      out.push([date,String(p.id),k,+x.pr.floor.toFixed(2),+x.pr.proj.toFixed(2),+x.pr.up.toFixed(2),+x.avg.toFixed(2),+x.edge.toFixed(4),+s.score.toFixed(4),0,s.best&&s.best.k===k?1:0,isStarter(p)?1:0,+roleOf(p).toFixed(1),src,s.nc.opp,s.nc.home?1:0,p.p,MODEL_V,+x.pr.lean.toFixed(2),x.h&&x.h.ok&&x.avg>=(KEYS[L].min[k]||0)?1:0])}}
   // favorable list = same rule as the home page: top 12 best-stat edges among regulars
   const fav=new Set(withBest.filter(([p,s])=>s.best&&s.best.edge>0&&roleOf(p)>=(L==='nba'?20:6)).sort((x,y)=>y[1].best.edge-x[1].best.edge).slice(0,12).map(([p])=>String(p.id)));
   for(const r of out)if(fav.has(r[1]))r[9]=1;
@@ -1604,7 +1630,8 @@ try{Object.assign(ACC,JSON.parse(localStorage.getItem('pgl-acc')||'{}'))}catch(e
 function statFnByKey(){const m={};const add=list=>{for(const s of list)if(!m[s[0]])m[s[0]]=s};
   if(L==='nba')add(NBA.pos().stats);else for(const k in NFLPOS)add(NFLPOS[k].stats);return m}
 function loadHist(lg){if(HIST[lg])return Promise.resolve(HIST[lg]);
-  return fetch(`history_${lg}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():{rows:[]}).catch(()=>({rows:[]})).then(h=>(HIST[lg]=h))}
+  const get=f=>fetch(f,{cache:'no-cache'}).then(r=>r.ok?r.json():{rows:[]}).catch(()=>({rows:[]}));
+  return Promise.all([get(`history_${lg}.json`),get(`lines_${lg}.json`)]).then(([h,l])=>{h.lines=l.rows||{};return HIST[lg]=h})}
 function gradeAll(h){
   if(h._g&&h._g.D===D)return h._g;
   const idx=new Map();for(const p of D.players)for(const r of p.g)idx.set(String(p.id)+'|'+D.games[r[0]][0],r);
@@ -1618,7 +1645,7 @@ const accTier=s=>s>=.06?'strong':s<=-.06?'tough':'neutral';
 function accFilter(g){
   const today=etDate(new Date(Date.now()).toISOString()),cut=ACC.per==='7'?addDays(today,-7):ACC.per==='30'?addDays(today,-30):'0000';
   return g.filter(({r})=>(ACC.src==='all'||(ACC.src==='live'?r[13]===1:r[13]===0))&&r[0]>=cut&&(ACC.stat==='all'||r[2]===ACC.stat)
-    &&(ACC.ver==='all'||(ACC.ver==='fav'?r[9]&&r[10]:accTier(r[8])===ACC.ver))&&(ACC.role==='all'||r[11]===1)&&(ACC.pos==='all'||r[16]===ACC.pos))}
+    &&(ACC.ver==='all'||(ACC.ver==='fav'?r[9]&&r[10]:ACC.ver==='hist'?r[19]===1:accTier(r[8])===ACC.ver))&&(ACC.role==='all'||r[11]===1)&&(ACC.pos==='all'||r[16]===ACC.pos))}
 function addDays(d,n){const t=new Date(d+'T12:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)}
 function accChips(key,opts){return `<div class="grp" data-acc="${key}">${opts.map(([v,l])=>`<button class="chip" data-v="${esc(v)}" aria-pressed="${ACC[key]===v}">${esc(l)}</button>`).join('')}</div>`}
 // favorable list, day by day
@@ -1648,6 +1675,29 @@ function renderAcc(){
   $('accView').innerHTML=`<div class="band hero">${heroArt()}<div class="wrap"><h1>How accurate are the projections?</h1><p id="accIntro">Loading the record…</p></div></div><div id="accBody"></div>`;
   loadHist(L).then(()=>{if(VIEW==='acc')renderAccBody()});
 }
+// grading against real prop lines (saved hourly before each game; never used by the model)
+function lineSec(rows,h){
+  const L_=h.lines||{},keys=Object.keys(L_);
+  const since=keys.length?keys.map(k=>L_[k][0]).sort()[0]:null;
+  const head=`<section class="blk rv"><h2>Against real lines</h2><p class="sub">Each hour before a game the site saves that player's PrizePicks line and Kalshi price ladder. They're only used here, to grade picks after the game; the projections never see them. Each pick takes the side the lean points to (over if the lean is above the line). PrizePicks needs roughly 54–58% per pick to break even depending on the entry type. Kalshi shows the actual return per $1 at the prices on file.${since?` Collecting since ${esc(fmtDay(since+'T12:00:00'))}.`:''}</p>`;
+  const live=rows.filter(x=>x.r[13]===1);
+  const pp=[],ks=[];
+  for(const x of live){const a=L_[`${x.r[0]}|${x.r[1]}|${x.r[2]}|pp`],b=L_[`${x.r[0]}|${x.r[1]}|${x.r[2]}|ks`];if(a)pp.push({...x,line:a[4]});if(b&&b[5])ks.push({...x,lad:b[5]})}
+  if(!pp.length&&!ks.length)return head+`<p class="quiet">${keys.length?`${keys.length} lines saved so far. Results show up here once those games finish.`:'No lines saved yet. Collection runs with the hourly update.'}</p></section>`;
+  const side=(x,v)=>v>x.line?1:v<x.line?-1:0;
+  const res=(xs,pick)=>{let w=0,l=0,pu=0;for(const x of xs){const sd=pick(x);if(!sd)continue;if(x.a===x.line)pu++;else if((x.a>x.line?1:-1)===sd)w++;else l++}return {w,l,pu,n:w+l}};
+  const lean=x=>x.r[18]!=null?side(x,x.r[18]):0,std=x=>side(x,x.r[4]);
+  const G_=[['Lean, every pick',pp,lean],['Standard, every pick',pp,std],['Lean 5%+ away from the line',pp.filter(x=>x.r[18]!=null&&Math.abs(x.r[18]/x.line-1)>=.05),lean],['Lean and standard agree',pp.filter(x=>lean(x)&&lean(x)===std(x)),lean],
+    ['Favorable list (lean side)',pp.filter(x=>x.r[9]&&x.r[10]),lean],['History spots (over)',pp.filter(x=>x.r[19]===1),()=>1]];
+  const row=([l,xs,f])=>{const r=res(xs,f),wp=r.n?r.w/r.n:null;return `<tr><td>${esc(l)}</td><td>${r.n}</td><td>${r.w}–${r.l}${r.pu?` <small class="mutd">${r.pu} push</small>`:''}</td><td class="${wp==null?'':wp>=.55?'up':wp<.5?'dn':''}"><b>${wp==null?'–':Math.round(wp*100)+'%'}</b></td></tr>`};
+  // Kalshi: the rung closest to a coin flip, buy the side the lean points to at the ask
+  const kres=(xs,pick)=>{let cost=0,pnl=0,n=0,w=0;for(const x of xs){const mids=x.lad.filter(z=>z[2]>0&&z[2]<1&&z[1]>0);if(!mids.length)continue;const z=mids.reduce((a,b)=>Math.abs((b[1]+b[2])/2-.5)<Math.abs((a[1]+a[2])/2-.5)?b:a);
+    const v=pick(x);if(v==null||v===z[0])continue;const yes=v>z[0],price=yes?z[2]:1-z[1],won=yes?x.a>z[0]:x.a<z[0];cost+=price;pnl+=won?1-price:-price;n++;if(won)w++}return {n,w,roi:cost?pnl/cost:null}};
+  const K_=[['Lean',ks,x=>x.r[18]],['Standard',ks,x=>x.r[4]],['Favorable list',ks.filter(x=>x.r[9]&&x.r[10]),x=>x.r[18]],['History spots',ks.filter(x=>x.r[19]===1),x=>Infinity]];
+  const krow=([l,xs,f])=>{const r=kres(xs,f);return `<tr><td>${esc(l)}</td><td>${r.n}</td><td>${r.n?Math.round(r.w/r.n*100)+'%':'–'}</td><td class="${r.roi==null?'':r.roi>0?'up':'dn'}"><b>${r.roi==null?'–':(r.roi>=0?'+':'')+Math.round(r.roi*100)+'%'}</b></td></tr>`};
+  return head+`<div class="acc2"><div><h3>PrizePicks</h3>${pp.length?`<div class="scroll"><table class="sp"><thead><tr><th>Picks</th><th>Graded</th><th>Record</th><th>Win %</th></tr></thead><tbody>${G_.map(row).join('')}</tbody></table></div>`:'<p class="quiet">None graded yet.</p>'}</div>
+    <div><h3>Kalshi</h3>${ks.length?`<div class="scroll"><table class="sp"><thead><tr><th>Picks</th><th>Graded</th><th>Win %</th><th>Return</th></tr></thead><tbody>${K_.map(krow).join('')}</tbody></table></div><p class="fine">Return is profit per dollar risked, buying at the saved ask price on the rung closest to 50%.</p>`:'<p class="quiet">None graded yet.</p>'}</div></div></section>`;
+}
 function leanSec(rows){
   const xs=rows.filter(x=>x.r[18]!=null&&x.r[4]>0);
   if(!xs.length)return `<section class="blk rv"><h2>Lean vs standard</h2><p class="quiet">No lean projections graded for these filters yet. They start with model m4.</p></section>`;
@@ -1671,7 +1721,7 @@ function renderAccBody(){
     const mae=mean(rows.map(x=>Math.abs(x.a-x.r[4]))),naive=mean(rows.map(x=>Math.abs(x.a-x.r[6]))),imp=naive?(naive-mae)/naive:0;
     const band=mean(rows.map(x=>x.a>=x.r[3]&&x.a<=x.r[5]?1:0)),over=mean(rows.map(x=>x.a>x.r[4]?1:0));
     const grp=f=>{const xs=rows.filter(f);return {n:xs.length,d:mean(xs.map(x=>x.a-x.r[6])),beat:mean(xs.map(x=>x.a>x.r[6]?1:0))}};
-    const tiers=[['Strong spots',grp(x=>accTier(x.r[8])==='strong'),'good'],['Neutral',grp(x=>accTier(x.r[8])==='neutral'),'mut'],['Tough spots',grp(x=>accTier(x.r[8])==='tough'),'bad'],['Favorable list',grp(x=>x.r[9]&&x.r[10]),'acc']];
+    const tiers=[['Strong spots',grp(x=>accTier(x.r[8])==='strong'),'good'],['Neutral',grp(x=>accTier(x.r[8])==='neutral'),'mut'],['Tough spots',grp(x=>accTier(x.r[8])==='tough'),'bad'],['Favorable list',grp(x=>x.r[9]&&x.r[10]),'acc'],['History spots',grp(x=>x.r[19]===1),'acc']];
     const B=[[-1,-.1,'−10% or worse'],[-.1,-.04,'−10% to −4%'],[-.04,.04,'−4% to +4%'],[.04,.1,'+4% to +10%'],[.1,9,'+10% or better']].map(([lo,hi,l])=>{const xs=rows.filter(x=>x.r[7]>lo&&x.r[7]<=hi);return {l,n:xs.length,d:mean(xs.map(x=>x.a-x.r[6]))}});
     const mxd=Math.max(.5,...B.filter(b=>b.n).map(b=>Math.abs(b.d)),...tiers.filter(t=>t[1].n).map(t=>Math.abs(t[1].d)));
     const dbar=(d,n,cls)=>`<span class="dbar"><span class="dneg">${d<0&&n?`<i class="${cls||'bad'}" style="width:${(Math.abs(d)/mxd*100).toFixed(1)}%"></i>`:''}</span><span class="dpos">${d>=0&&n?`<i class="${cls||'good'}" style="width:${(Math.abs(d)/mxd*100).toFixed(1)}%"></i>`:''}</span></span>`;
@@ -1685,7 +1735,7 @@ function renderAccBody(){
     box.innerHTML=`<div class="hwrap"><section class="blk rv"><div class="accf">
       ${accChips('src',[['all','Live + back-test'],['live','Live only'],['bt','Back-test']])}
       ${accChips('per',[['7','Last 7 days'],['30','Last 30 days'],['season','Season']])}
-      ${accChips('ver',[['all','All verdicts'],['strong','Strong spots'],['neutral','Neutral'],['tough','Tough spots'],['fav','Favorable list']])}
+      ${accChips('ver',[['all','All verdicts'],['strong','Strong spots'],['neutral','Neutral'],['tough','Tough spots'],['fav','Favorable list'],['hist','History spots']])}
       ${accChips('role',[['all','All players'],['reg',roleLbl]])}
       ${accChips('pos',[['all','All positions'],...poss.map(x=>[x,x])])}
       ${accChips('stat',[['all','All stats'],...keys.map(k=>[k,statName(k)])])}</div>
@@ -1701,6 +1751,7 @@ function renderAccBody(){
         ${B.map(b=>`<div class="drow" tabindex="0" data-tip="${esc(T(`Edge ${b.l}`,['Projections',b.n],['Avg vs season average',b.n?sgn(b.d):'–',b.d>=0?'up':'dn']))}"><span class="dl">${b.l}<small>${b.n} proj</small></span>${dbar(b.d,b.n)}<span class="dv ${b.d>=0?'up':'dn'}">${b.n?sgn(b.d):'–'}</span></div>`).join('')}</div></div>`
       :`<p class="quiet">Nothing graded for these filters yet.</p>`}
     </section>
+    ${lineSec(rows,h)}
     ${leanSec(rows)}
     <section class="blk rv"><h2>Favorable list, day by day</h2><p class="sub">The players the home page flagged as favorable each day, best edge first. "Beat avg" means he topped his season average in that stat, which is what a favorable spot predicts. Uses the source, period, player and position filters above. The number on the right is how far above or below his average the day's picks landed. Click a day to open it.</p>${favLog(G)}</section>
     ${rows.length?`<section class="blk rv"><h2>By stat</h2><div class="scroll"><table class="sp"><thead><tr><th>Stat</th><th>Graded</th><th>Model miss</th><th>Season-avg miss</th><th>Model better by</th><th>In floor–upside</th></tr></thead><tbody>${byStat}</tbody></table></div></section>

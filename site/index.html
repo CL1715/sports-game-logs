@@ -525,6 +525,18 @@ td.tc{font-weight:700}
 .drop:hover .ddet>div,.drop:focus-within .ddet>div,.drop.open .ddet>div{opacity:1;padding:2px 14px 12px}
 .ddet .arch,.ddet .fit{font-size:14px;margin:4px 0}.ddet .fit{color:var(--mut)}.ddet ul{margin:4px 0;padding-left:18px;font-size:14px}.ddet .wmain{font-weight:700;margin:6px 0 2px}
 @media(hover:none){.drop:hover .ddet{grid-template-rows:0fr}.drop:hover .ddet>div{opacity:0;padding:0 14px}.drop.open .ddet{grid-template-rows:1fr}.drop.open .ddet>div{opacity:1;padding:2px 14px 12px}}
+.slippill{position:fixed;right:20px;bottom:20px;z-index:240;border:0;border-radius:999px;padding:12px 18px;background:var(--acc);color:#fff;font:700 15px Barlow,sans-serif;box-shadow:0 10px 26px rgb(0 0 0/.25);cursor:pointer;animation:up .3s var(--ease)}
+.slippill b{background:#fff;color:var(--acc);border-radius:999px;padding:1px 8px;margin-left:6px}
+.dlgc.wide{width:min(620px,100%)}.slegs{display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto}.sleg{display:flex;align-items:center;gap:8px;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.sleg small{color:var(--mut)}
+.addleg summary{cursor:pointer;font-weight:700;color:var(--acc)}.alrow{display:grid;grid-template-columns:70px 1fr 100px 80px 80px auto;gap:6px;margin-top:8px}.alrow input,.alrow select,.row2 select{font:15px Barlow,sans-serif;padding:8px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-width:0}
+@media(max-width:600px){.alrow{grid-template-columns:1fr 1fr}}
+.row2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.phead2{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.phead2 h2{margin:0}.pbtns{margin-left:auto;display:flex;gap:6px}.pbtns label{cursor:pointer}
+.ldots{display:flex;gap:4px}.ld{width:10px;height:10px;border-radius:50%;background:var(--line)}.ld.win{background:var(--good)}.ld.loss{background:var(--bad)}.ld.live{background:#d0021b;animation:lvp 1.4s infinite}.ld.push,.ld.void{background:var(--mut)}
+.chip.del{padding:2px 9px;min-height:0;font-size:13px}
+.plegs{list-style:none;margin:6px 0;padding:0;display:flex;flex-direction:column;gap:6px}.plegs li{display:flex;gap:8px;font-size:14px}.plegs .lm{width:16px;font-weight:800;text-align:center}.plegs li.win .lm{color:var(--good)}.plegs li.loss .lm{color:var(--bad)}.plegs li.live .lm{color:#d0021b}
+.plegs .lw{display:block;color:var(--mut)}.refl{font-size:14px;margin:8px 0 0;padding:8px 10px;border-radius:8px;background:var(--soft)}
+.pats{margin:6px 0 0;padding-left:18px;font-size:15px}.pats li{margin:4px 0}
 </style>
 </head>
 <body>
@@ -2163,8 +2175,10 @@ function openPick(k){
     <div class="seg" role="radiogroup" aria-label="Side"><label><input type="radio" name="side" value="over" checked><span>Over</span></label><label><input type="radio" name="side" value="under"><span>Under</span></label></div>
     <label>Units risked<input name="units" type="number" step="0.1" min="0" inputmode="decimal" required value="${esc((saved.lastUnits)||1)}"></label>
     <label>Units to win <small>(optional, for units won/lost)</small><input name="win" type="number" step="0.01" min="0" inputmode="decimal" placeholder="leave blank to track wins and losses only"></label>
-    <div class="dlgb"><button type="button" class="chip" data-close>Cancel</button><button type="submit" class="chip pri">Save pick</button></div></form>`;
+    <div class="dlgb"><button type="button" class="chip" data-close>Cancel</button><button type="button" class="chip" data-slip>Add to parlay slip</button><button type="submit" class="chip pri">Save pick</button></div></form>`;
   dlg.hidden=false;dlg.querySelector('input[name=line]').focus();
+  dlg.querySelector('[data-slip]').onclick=()=>{const f=new FormData(dlg.querySelector('form')),line=parseFloat(f.get('line'));if(!Number.isFinite(line)){dlg.querySelector('input[name=line]').reportValidity();return}
+    slip().push({lg:L,pid:String(P.id),name:P.n,team:D.teams[P.t].a,opp:o.a,stat:k,statName:sd[1],line,side:f.get('side'),date:etDate(ng[0])});save();dlg.hidden=true;paintSlip();toast(`Added to your parlay slip (${slip().length} leg${slip().length>1?'s':''})`)};
   dlg.onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),u=parseFloat(f.get('units'));saved.lastUnits=u;
     picks().push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),lg:L,pid:String(P.id),name:P.n,team:D.teams[P.t].a,opp:o.a,stat:k,statName:sd[1],line:parseFloat(f.get('line')),side:f.get('side'),units:u,win:f.get('win')===''?null:parseFloat(f.get('win')),date:etDate(ng[0]),made:Date.now()});
     save();dlg.hidden=true;toast(`Pick saved · <a href="#picks">open your journal</a>`)};
@@ -2174,10 +2188,113 @@ $('pickDlg').addEventListener('click',e=>{if(e.target===$('pickDlg')||e.target.c
 addEventListener('keydown',e=>{if(e.key==='Escape')$('pickDlg').hidden=true});
 $('lineBox').addEventListener('click',e=>{const b=e.target.closest('[data-log]');if(b)openPick(b.dataset.log)});
 
+
+// ---------------- parlays: build a slip, save it, grade every leg, and reflect on what went right or wrong
+const slip=()=>saved.slip||(saved.slip=[]),parlays=()=>saved.parlays||(saved.parlays=[]);
+const APPS=['PrizePicks','Kalshi','Underdog','Sportsbook','Other'];
+function paintSlip(){let b=$('slipPill');if(!b){b=document.createElement('button');b.id='slipPill';b.className='slippill';b.type='button';b.onclick=()=>openParlay();document.body.appendChild(b)}
+  const n=slip().length;b.hidden=!n;b.innerHTML=`Parlay slip <b>${n}</b>`}
+function legName(x){return `${x.name} ${x.side==='over'?'o':'u'}${x.line} ${statName(x.stat)}`}
+function openParlay(){
+  const dlg=$('pickDlg'),legs=slip();
+  const opts=lg=>(cache[lg]?cache[lg].players:[]).filter(p=>p._m>0).map(p=>`<option value="${esc(p.n)} (${esc(cache[lg].teams[p.t].a)})">`).join('');
+  dlg.innerHTML=`<form class="dlgc wide" id="parForm"><h3>Parlay slip</h3>
+    <div class="slegs">${legs.length?legs.map((x,i)=>`<div class="sleg"><span><b>${esc(x.name)}</b> ${x.side==='over'?'Over':'Under'} ${x.line} ${esc(statName(x.stat))}<small> · ${esc(x.team)} vs ${esc(x.opp)} · ${esc(x.date.slice(5))}</small></span><button type="button" class="chip" data-rm="${i}" aria-label="Remove">×</button></div>`).join(''):'<p class="quiet">No legs yet. Add them from a player’s hit-rate table, or below.</p>'}</div>
+    <details class="addleg"><summary>Add a leg here</summary><div class="alrow">
+      <select name="lg">${['nba','nfl'].map(l=>`<option value="${l}"${l===L?' selected':''}>${l.toUpperCase()}</option>`).join('')}</select>
+      <input name="who" list="plist" placeholder="Player" autocomplete="off"><datalist id="plist">${opts(L)}</datalist>
+      <select name="stat"></select><select name="side"><option value="over">Over</option><option value="under">Under</option></select>
+      <input name="line" type="number" step="0.5" placeholder="Line" inputmode="decimal"><button type="button" class="chip" data-addleg>Add</button></div></details>
+    <div class="row2"><label>App<select name="app">${APPS.map(a=>`<option${a===saved.lastApp?' selected':''}>${a}</option>`).join('')}</select></label>
+      <label>Units risked<input name="units" type="number" step="0.1" min="0" inputmode="decimal" required value="${esc(saved.lastUnits||1)}"></label>
+      <label>Pays (x) <small>optional</small><input name="mult" type="number" step="0.01" min="1" inputmode="decimal" placeholder="e.g. 3"></label></div>
+    <div class="dlgb"><button type="button" class="chip" data-close>Close</button><button type="button" class="chip" data-clear>Clear slip</button><button type="submit" class="chip pri"${legs.length<2?' disabled':''}>Save parlay</button></div></form>`;
+  dlg.hidden=false;
+  const f=dlg.querySelector('form'),pick=()=>{const lg=f.lg.value,d=cache[lg];if(!d)return null;const m=f.who.value.match(/^(.*) \(([A-Z]+)\)$/),nm=norm(m?m[1]:f.who.value);return d.players.find(p=>norm(p.n)===nm&&(!m||d.teams[p.t].a===m[2]))||null};
+  const fillStats=()=>{const p=pick(),lg=f.lg.value;f.stat.innerHTML='';if(!p)return;const list=lg==='nba'?NBA.pos().stats:(NFLPOS[p.p]||NFLPOS.WR).stats;f.stat.innerHTML=list.map(x=>`<option value="${esc(x[0])}">${esc(statName(x[0]))}</option>`).join('')};
+  f.lg.onchange=()=>leagueData(f.lg.value).then(()=>{dlg.querySelector('#plist').innerHTML=opts(f.lg.value);f.who.value='';fillStats()});
+  f.who.oninput=fillStats;
+  if(!cache[L])leagueData(L).then(()=>{dlg.querySelector('#plist').innerHTML=opts(L)});
+  dlg.querySelector('[data-addleg]').onclick=()=>{const p=pick(),lg=f.lg.value,d=cache[lg],line=parseFloat(f.line.value);if(!p||!Number.isFinite(line)||!f.stat.value){toast('Pick a player, a stat and a line');return}
+    const now=Date.now()-5*3600e3,g=d.sched.find(x=>(x[1]===p.t||x[2]===p.t)&&Date.parse(x[0])>now),opp=g?d.teams[g[1]===p.t?g[2]:g[1]].a:'';
+    slip().push({lg,pid:String(p.id),name:p.n,team:d.teams[p.t].a,opp,stat:f.stat.value,statName:f.stat.value,line,side:f.side.value,date:g?etDate(g[0]):etDate(new Date(Date.now()).toISOString())});save();paintSlip();openParlay()};
+  dlg.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{slip().splice(+b.dataset.rm,1);save();paintSlip();openParlay()});
+  dlg.querySelector('[data-clear]').onclick=()=>{saved.slip=[];save();paintSlip();dlg.hidden=true};
+  dlg.onsubmit=e=>{e.preventDefault();if(slip().length<2)return;const u=parseFloat(f.units.value),mx=parseFloat(f.mult.value);saved.lastUnits=u;saved.lastApp=f.app.value;
+    parlays().push({id:Date.now().toString(36),made:Date.now(),app:f.app.value,units:u,mult:Number.isFinite(mx)?mx:null,legs:slip().slice()});saved.slip=[];save();paintSlip();dlg.hidden=true;toast(`Parlay saved · <a href="#picks">open your journal</a>`);if(VIEW==='picks')renderPicksBody()};
+}
+// grade one leg: official box score first, then today's live box score
+const LEGLIVE={};
+function gradeLeg(x){const g=gradePick({...x,units:0});if(g.st!=='pending')return g;const lv=LEGLIVE[`${x.lg}|${x.date}|${x.pid}|${x.stat}`];
+  if(lv){if(lv.state==='post')return {st:lv.a===x.line?'push':(lv.a>x.line)===(x.side==='over')?'win':'loss',a:lv.a,live:true};return {st:'live',a:lv.a,detail:lv.detail}}return g}
+function legWhy(x,g){
+  if(!['win','loss','push'].includes(g.st)||!cache[x.lg])return null;
+  return withLg(x.lg,()=>{const p=D.players.find(q=>String(q.id)===x.pid);if(!p)return null;const row=p.g.find(r=>D.games[r[0]][0]===x.date);if(!row)return null;
+    const ex=explain(p,x.stat,x.line,gbFromData(row[0]));const h=HIST[x.lg],hr=h?hmapOf(h).get(`${x.date}|${x.pid}|${x.stat}`):null;
+    let model=null;if(hr){const ln=hr[18]!=null?hr[18]:hr[4],agree=(ln>x.line)===(x.side==='over');model={ln,agree,proj:hr[4]}}
+    return {ex,model}});
+}
+const parStatus=par=>{const gs=par.legs.map(gradeLeg),lost=gs.some(g=>g.st==='loss'),live=gs.some(g=>g.st==='live'),pend=gs.some(g=>g.st==='pending'),won=!lost&&gs.every(g=>['win','push','void'].includes(g.st));
+  const st=lost?'loss':won?'win':live?'live':'pending';const net=st==='loss'?-par.units:st==='win'&&par.mult?par.units*(par.mult-1):st==='win'?null:0;return {gs,st,net,hits:gs.filter(g=>g.st==='win').length}};
+function parRow(par){
+  const S=parStatus(par),cls={win:'up',loss:'dn',live:'',pending:''}[S.st];
+  const dots=S.gs.map(g=>`<i class="ld ${g.st}"></i>`).join('');
+  const legs=par.legs.map((x,i)=>{const g=S.gs[i],w=legWhy(x,g),mark={win:'✓',loss:'✗',push:'=',void:'–',live:'●',pending:'·'}[g.st];
+    const need=g.st==='live'?(x.side==='over'?Math.max(0,x.line-g.a+.5):null):null;
+    return `<li class="${g.st}"><span class="lm">${mark}</span><span><b>${esc(x.name)}</b> ${x.side==='over'?'Over':'Under'} ${x.line} ${esc(statName(x.stat))}${g.a!=null?` · <b>${fv(g.a)}</b>`:''}${g.st==='live'?` <small>${need?`needs ${f1(need)} more`:''}</small>`:''}${g.note?` <small>(${esc(g.note)})</small>`:''}
+      ${w&&w.ex&&w.ex.main?`<small class="lw">${esc(w.ex.main.replace(/^Over|^Under/,m=>m==='Over'?'Above the line':'Below the line'))} ${esc((w.ex.lines[0]||''))}</small>`:''}
+      ${w&&w.model?`<small class="lw">Our ${w.model.ln===w.model.proj?'projection':'lean'} was ${f1(w.model.ln)}: it ${w.model.agree?'agreed with':'went against'} this side.</small>`:''}</span></li>`}).join('');
+  // reflection
+  let refl='';const missed=par.legs.map((x,i)=>[x,S.gs[i]]).filter(([,g])=>g.st==='loss');
+  if(S.st==='loss'){const close=missed.filter(([x,g])=>Math.abs(g.a-x.line)<=Math.max(1,x.line*.1));
+    refl=`${missed.length===1?`One leg away: <b>${esc(legName(missed[0][0]))}</b> ${close.length?'missed by a hair':'sank it'}.`:`${missed.length} legs missed.`} ${S.hits} of ${par.legs.length} hit.`;
+    const against=missed.filter(([x,g])=>{const w=legWhy(x,g);return w&&w.model&&!w.model.agree});if(against.length)refl+=` ${against.length===missed.length?'Every':against.length} miss${against.length>1?'es were':' was a'} leg${against.length>1?'s':''} our model leaned against.`}
+  else if(S.st==='win'){const m=par.legs.map((x,i)=>[x,S.gs[i]]).filter(([,g])=>g.a!=null).sort((a,b)=>Math.abs(a[1].a-a[0].line)-Math.abs(b[1].a-b[0].line))[0];refl=`Every leg hit.${m?` Closest call: ${esc(m[0].name)} by ${f1(Math.abs(m[1].a-m[0].line))}.`:''}`}
+  return `<div class="drop" tabindex="0"><div class="dsum"><span class="dn_"><b>${par.legs.length}-leg ${esc(par.app||'')}</b><small>${esc(par.legs.map(x=>x.date.slice(5)).filter((v,i,a)=>a.indexOf(v)===i).join(', '))} · ${par.units}u${par.mult?` at ${par.mult}x`:''}</small></span><span class="ldots">${dots}</span>
+    <span class="dq"><span class="qchip ${cls}">${{win:'Won',loss:'Lost',live:'Live',pending:'Pending'}[S.st]}${S.net!=null&&S.st!=='pending'&&S.st!=='live'?` · ${S.net>=0?'+':''}${f1(S.net)}u`:''}</span></span><button class="chip del" data-pdel="${esc(par.id)}" aria-label="Delete parlay">×</button><i class="dchev">▾</i></div>
+    <div class="ddet"><div><ul class="plegs">${legs}</ul>${refl?`<p class="refl">${refl}</p>`:''}</div></div></div>`;
+}
+// patterns across every graded leg and single pick
+function patterns(){
+  const L_=[];for(const par of parlays()){const S=parStatus(par);par.legs.forEach((x,i)=>{const g=S.gs[i];if(['win','loss'].includes(g.st))L_.push({x,g,par})})}
+  for(const pk of picks()){const g=gradePick(pk);if(['win','loss'].includes(g.st))L_.push({x:pk,g})}
+  if(L_.length<4)return '<p class="quiet">Patterns show up once a few legs are graded.</p>';
+  const rate=xs=>xs.length?xs.filter(y=>y.g.st==='win').length/xs.length:null,pc=r=>Math.round(r*100)+'%';
+  const out=[],all=rate(L_);out.push(`Your legs hit <b>${pc(all)}</b> (${L_.filter(y=>y.g.st==='win').length} of ${L_.length}).`);
+  const ov=L_.filter(y=>y.x.side==='over'),un=L_.filter(y=>y.x.side==='under');if(ov.length>=3&&un.length>=3)out.push(`Overs hit ${pc(rate(ov))} (${ov.length}), unders ${pc(rate(un))} (${un.length}).`);
+  const by={};for(const y of L_){const k=`${y.x.lg.toUpperCase()} ${statName(y.x.stat)}`;(by[k]||(by[k]=[])).push(y)}
+  const st=Object.entries(by).filter(([,xs])=>xs.length>=3).map(([k,xs])=>[k,rate(xs),xs.length]).sort((a,b)=>b[1]-a[1]);
+  if(st.length>=2)out.push(`Best stat: <b>${esc(st[0][0])}</b> ${pc(st[0][1])} (${st[0][2]}). Worst: <b>${esc(st[st.length-1][0])}</b> ${pc(st[st.length-1][1])} (${st[st.length-1][2]}).`);
+  const wm=L_.map(y=>({...y,w:legWhy(y.x,y.g)})).filter(y=>y.w&&y.w.model),ag=wm.filter(y=>y.w.model.agree),dg=wm.filter(y=>!y.w.model.agree);
+  if(ag.length>=3&&dg.length>=2)out.push(`When our lean agreed with your side you hit <b>${pc(rate(ag))}</b> (${ag.length}); when it disagreed, <b>${pc(rate(dg))}</b> (${dg.length}).`);
+  const miss=L_.filter(y=>y.g.st==='loss').map(y=>legWhy(y.x,y.g)).filter(w=>w&&w.ex&&w.ex.eff.length);
+  if(miss.length>=3){const c={};for(const w of miss){const big=w.ex.eff.reduce((a,b)=>Math.abs(b[1])>Math.abs(a[1])?b:a);c[big[0]]=(c[big[0]]||0)+1}const top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];out.push(`Most misses came down to <b>${esc(top[0].toLowerCase())}</b> (${top[1]} of ${miss.length}).`)}
+  const ps=parlays().map(parStatus).filter(S=>['win','loss'].includes(S.st));if(ps.length){const one=parlays().filter(par=>{const S=parStatus(par);return S.st==='loss'&&S.gs.filter(g=>g.st==='loss').length===1}).length;
+    const bySize={};parlays().forEach(par=>{const S=parStatus(par);if(!['win','loss'].includes(S.st))return;const k=par.legs.length;(bySize[k]||(bySize[k]=[0,0]))[S.st==='win'?0:1]++});
+    out.push(`Parlays: ${ps.filter(S=>S.st==='win').length}-${ps.filter(S=>S.st==='loss').length}${one?`, ${one} lost by a single leg`:''}. By size: ${Object.entries(bySize).map(([k,[w,l]])=>`${k}-leg ${w}-${l}`).join(', ')}.`)}
+  return `<ul class="pats">${out.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+}
+// live legs: poll ESPN for today's legs while the journal is open
+let PLT=null;
+async function liveLegs(){clearTimeout(PLT);if(VIEW!=='picks')return;const today=etDate(new Date(Date.now()).toISOString());let any=false;
+  const legs=parlays().flatMap(p=>p.legs).concat(picks()).filter(x=>x.date===today&&gradePick({...x,units:0}).st==='pending');
+  for(const lg of [...new Set(legs.map(x=>x.lg))]){try{await leagueData(lg);const js=await espnJSON(lg,'scoreboard');const sb=withLg(lg,()=>parseSB(js));
+    for(const e of Object.values(sb.ev)){if(e.state==='pre')continue;const mine=legs.filter(x=>x.lg===lg&&[e.a,e.h].map(t=>cache[lg].teams[t].a).includes(x.team));if(!mine.length)continue;if(e.state==='in')any=true;
+      const bj=await espnJSON(lg,`summary?event=${e.id}`);withLg(lg,()=>{const b=parseBox(e.id,bj);for(const x of mine){const p=D.players.find(q=>String(q.id)===x.pid);if(!p)continue;
+        for(const tb of b.teams){const o=tb.pl.find(z=>ourPlayer(z,tb.t)===p);if(o){const sd=sdFor(p,x.stat);if(sd)LEGLIVE[`${lg}|${x.date}|${x.pid}|${x.stat}`]={a:sd[2](rowFrom(o.s)),state:e.state,detail:e.detail}}}}})}}catch(err){}}
+  if(VIEW==='picks'&&legs.length)renderPicksBody();if(any)PLT=setTimeout(liveLegs,30e3);
+}
+paintSlip();
+function exportJournal(){const blob=new Blob([JSON.stringify({picks:picks(),parlays:parlays()},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`pick-journal-${etDate(new Date().toISOString())}.json`;a.click()}
+function importJournal(file){file.text().then(t=>{const j=JSON.parse(t);const ids=new Set(picks().map(x=>x.id)),pids=new Set(parlays().map(x=>x.id));
+  for(const x of j.picks||[])if(!ids.has(x.id))picks().push(x);for(const x of j.parlays||[])if(!pids.has(x.id))parlays().push(x);save();renderPicks();toast('Journal imported')}).catch(()=>toast('That file could not be read'))}
+
+// two taps to delete (no browser confirm dialogs)
+function confirmDel(b){if(b.dataset.armed){return true}b.dataset.armed=1;b.textContent='Delete?';setTimeout(()=>{delete b.dataset.armed;b.textContent='×'},2500);return false}
 function renderPicks(){
   setTheme(LEAGUE_COL[L]);const box=$('picksView');
-  box.innerHTML=`<div class="band hero">${heroArt()}<div class="wrap"><h1>Pick journal</h1><p>Picks you log from a player's hit-rate table, graded automatically from the box scores. Saved in this browser only.</p></div></div><div class="hwrap" id="picksBody"><section class="blk"><p class="quiet">Loading results…</p></section></div>`;
-  const need=[...new Set(picks().map(p=>p.lg))];Promise.all(need.map(leagueData)).then(()=>{if(VIEW==='picks')renderPicksBody()});
+  box.innerHTML=`<div class="band hero">${heroArt()}<div class="wrap"><h1>Pick journal</h1><p>Your picks and parlays, graded automatically from the box scores, live during games. Saved in this browser; use Backup to move them to another device.</p></div></div><div class="hwrap" id="picksBody"><section class="blk"><p class="quiet">Loading results…</p></section></div>`;
+  const need=[...new Set([...picks().map(p=>p.lg),...parlays().flatMap(p=>p.legs.map(x=>x.lg))])];Promise.all([...need.map(leagueData),...need.map(loadHist)]).then(()=>{if(VIEW==='picks'){renderPicksBody();liveLegs()}});
 }
 function renderPicksBody(){
   const all=picks().map(pk=>({pk,g:gradePick(pk)})).sort((a,b)=>b.pk.date.localeCompare(a.pk.date)||b.pk.made-a.pk.made);
@@ -2187,7 +2304,11 @@ function renderPicksBody(){
   const grp=key=>{const m={};for(const x of done){const k=key(x);(m[k]||(m[k]=[])).push(x)}return Object.entries(m).map(([k,xs])=>{const w=xs.filter(x=>x.g.st==='win').length,l=xs.filter(x=>x.g.st==='loss').length;return `<tr><td>${esc(k)}</td><td>${w}-${l}${xs.length-w-l?'-'+(xs.length-w-l):''}</td><td>${w+l?Math.round(w/(w+l)*100)+'%':'–'}</td></tr>`}).join('')};
   const chips=(key,opts)=>`<div class="grp" data-pf="${key}">${opts.map(([v_,l])=>`<button class="chip" data-v="${v_}" aria-pressed="${PF[key]===v_}">${l}</button>`).join('')}</div>`;
   const resCls={win:'good',loss:'bad',push:'mut',void:'mut',pending:'acc'};
-  $('picksBody').innerHTML=`<section class="blk rv"><div class="accf">${chips('lg',[['all','All leagues'],['nba','NBA'],['nfl','NFL']])}${chips('st',[['all','All'],['pending','Pending'],['graded','Graded']])}</div>
+  const pars=parlays().slice().sort((a,b)=>b.made-a.made);
+  const parHtml=`<section class="blk rv"><div class="phead2"><h2>Parlays</h2><div class="pbtns"><button class="chip pri" data-newpar>New parlay</button><button class="chip" data-exp>Backup</button><label class="chip">Restore<input type="file" accept="application/json" data-imp hidden></label></div></div>
+    ${pars.length?`<div class="drops">${pars.map(parRow).join('')}</div><p class="fine">Hover or tap a parlay for each leg and what went right or wrong.</p>`:'<p class="quiet">No parlays yet. Tap "Log" on a player’s hit-rate table and choose "Add to parlay slip", or start one here.</p>'}</section>
+    <section class="blk rv"><h2>What's working</h2>${patterns()}</section>`;
+  $('picksBody').innerHTML=parHtml+`<section class="blk rv"><h2>Single picks</h2><div class="accf">${chips('lg',[['all','All leagues'],['nba','NBA'],['nfl','NFL']])}${chips('st',[['all','All'],['pending','Pending'],['graded','Graded']])}</div>
     ${all.length?`<div class="kpis">
       <div class="kpi"><b>${W}-${Lo}${Pu?'-'+Pu:''}</b><small>record (W-L${Pu?'-P':''})</small></div>
       <div class="kpi"><b class="${W+Lo&&W/(W+Lo)>=.5?'up':'dn'}">${W+Lo?Math.round(W/(W+Lo)*100)+'%':'–'}</b><small>hit rate</small></div>
@@ -2198,7 +2319,10 @@ function renderPicksBody(){
     ${rows.length?`<section class="blk rv"><h2>Picks</h2><div class="scroll"><table class="sp pkt"><thead><tr><th>Game</th><th>Player</th><th>Pick</th><th>Units</th><th>Actual</th><th>Result</th><th></th></tr></thead><tbody>${rows.map(({pk,g})=>`<tr><td>${esc(pk.date.slice(5))} <small class="mutd">${esc(pk.lg.toUpperCase())}</small></td><td><a href="#p-${pk.lg}-${encodeURIComponent(pk.pid)}">${esc(pk.name)}</a> <small class="mutd">${esc(pk.team)} vs ${esc(pk.opp)}</small></td><td>${pk.side==='over'?'Over':'Under'} ${esc(pk.line)} ${esc(statName(pk.stat))}</td><td>${esc(pk.units)}u${pk.win!=null?` <small class="mutd">to win ${esc(pk.win)}</small>`:''}</td><td>${g.a!=null?esc(fv(g.a)):'–'}</td><td><span class="mu-chip ${resCls[g.st]}">${esc(g.st==='void'?(g.note||'void'):g.st)}</span>${g.net!=null&&g.st!=='pending'?` <small class="${g.net>=0?'up':'dn'}">${g.net>=0?'+':''}${g.net.toFixed(2)}u</small>`:''}</td><td><button class="unstar" data-del="${esc(pk.id)}" aria-label="Delete pick">×</button></td></tr>`).join('')}</tbody></table></div></section>`:''}`;
   reveal($('picksBody'));
 }
-$('picksView').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){const a=picks(),i=a.findIndex(x=>x.id===d.dataset.del);if(i>=0&&a.splice(i,1))save();renderPicksBody();return}
+$('picksView').addEventListener('change',e=>{if(e.target.matches('[data-imp]')&&e.target.files[0])importJournal(e.target.files[0])});
+$('picksView').addEventListener('click',e=>{if(e.target.closest('[data-newpar]')){Promise.all(['nba','nfl'].map(leagueData)).then(()=>openParlay());return}if(e.target.closest('[data-exp]')){exportJournal();return}
+  const pd=e.target.closest('[data-pdel]');if(pd){e.stopPropagation();if(confirmDel(pd)){const a=parlays(),i=a.findIndex(x=>x.id===pd.dataset.pdel);if(i>=0)a.splice(i,1);save();renderPicksBody()}return}
+  const d=e.target.closest('[data-del]');if(d){const a=picks(),i=a.findIndex(x=>x.id===d.dataset.del);if(i>=0&&a.splice(i,1))save();renderPicksBody();return}
   const b=e.target.closest('[data-pf] .chip');if(b){PF[b.parentNode.dataset.pf]=b.dataset.v;renderPicksBody();for(const el of $('picksBody').querySelectorAll('.rv'))el.classList.add('on')}});
 
 // ---------------- stat partners (teammate correlations) for team pages

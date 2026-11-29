@@ -476,6 +476,16 @@ td.tc{font-weight:700}
 .isub{font-size:12px;color:var(--mut);margin:-4px 0 6px}
 .imp{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 2px;font-variant-numeric:tabular-nums}.imp th{font-size:11px;color:var(--mut);font-weight:600;text-align:right;padding:2px 4px}.imp th:first-child,.imp td:first-child{text-align:left}
 .imp td{text-align:right;padding:3px 4px;border-top:1px solid var(--line)}.imp td.up{color:var(--good);font-weight:700}.imp td.dn{color:var(--bad);font-weight:700}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;margin-top:10px}
+.case{border:1px solid var(--line);border-top:4px solid var(--tcb);border-radius:14px;padding:14px 16px;background:var(--card)}
+.casebox .case{border:0;padding:0;background:none}
+.case .ch{display:flex;flex-direction:column;margin-bottom:6px}.case .ch a{text-decoration:none;font-size:19px}.case .ch small{color:var(--mut)}
+.case .arch{font-size:14px;margin:6px 0}.case .arch .bdg{margin-right:4px}
+.case .fit{font-size:14px;color:var(--mut);margin:4px 0 10px;padding-left:10px;border-left:2px solid var(--line)}
+.cs{border-top:1px solid var(--line);padding:10px 0 2px}
+.csh{display:flex;align-items:baseline;gap:8px}.csk{font-weight:800;color:var(--acc);min-width:44px}.csh b{font:800 24px/1 "Barlow Condensed",sans-serif}.csh small{color:var(--mut)}
+.csg{margin-left:auto;font:700 13px Barlow,sans-serif;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--mut)}.csg.dn{color:var(--bad)}.csg.up{color:var(--good);background:color-mix(in oklab,var(--good) 12%,transparent)}
+.cs ul{margin:6px 0 4px;padding-left:18px;font-size:14px}.cs li{margin:2px 0}.cs li .up{color:var(--good)}.cs li .dn{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -526,6 +536,7 @@ td.tc{font-weight:700}
   <main class="col-main" id="colMain">
     <div class="ptabs" id="ptabs" role="tablist"><button type="button" data-t="ov" aria-pressed="true">Overview</button><button type="button" data-t="adv" aria-pressed="false">Advanced</button></div>
     <section class="blk rv on" id="advBox"></section>
+    <section class="blk rv casebox" id="caseBox" hidden></section>
     <section class="blk rv stats" id="recBox">
       <div class="ctl"><div class="grp" id="statGrp" aria-label="Stat"></div></div>
       <div class="ctl">
@@ -1057,6 +1068,85 @@ function renderProj(){
   box.innerHTML=h;
 }
 
+
+// ---------------- player case: what type of player he is, his strongest stats for the next game, and why
+const ZN2={rim:'at the rim',paint:'in the paint',mid:'from mid-range',c3:'from the corners',ab3:'on above-the-break threes'};
+function archetype(p,A){
+  const a=A&&A.players&&A.players[String(p.id)];if(!a||!a.m)return null;const m=a.m;
+  if(L==='nba'){const z=a.z||{},fr=k=>(z[k]&&z[k].fr)||0,b=p.b,u=m.usg||0,as=m.ast||0,rb=m.reb||0,p3=m.par3||0;
+    if(u>=28&&as>=30)return ['Scoring lead guard',`Runs the offense and finishes a big share of it: ${f1(u)}% usage and ${f1(as)}% of teammates' baskets assisted.`];
+    if(u>=28)return ['Primary scorer',`One of his team's main options: ${f1(u)}% usage${fr('mid')>=22?`, with a real mid-range game (${f1(fr('mid'))}% of shots)`:''}.`];
+    if(as>=28)return ['Playmaker',`Creates for others: assists on ${f1(as)}% of teammates' baskets while on the floor.`];
+    if(b==='C'&&p3>=30)return ['Stretch big',`A big who spaces the floor: ${f1(p3)}% of his shots are threes.`];
+    if((b==='C'||b==='F')&&fr('rim')>=45)return ['Rim-running big',`Lives at the basket: ${f1(fr('rim'))}% of his shots come at the rim${rb>=15?`, and he grabs ${f1(rb)}% of available rebounds`:''}.`];
+    if(rb>=17)return ['Glass cleaner',`Rebounds ${f1(rb)}% of available misses, among the best rates at his position.`];
+    if(p3>=50&&u<22)return ['Spot-up shooter',`Plays off others: ${f1(p3)}% of his shots are threes, ${fr('c3')>=15?`${f1(fr('c3'))}% from the corners`:'mostly above the break'}.`];
+    if(fr('mid')>=25)return ['Mid-range shot-maker',`Takes ${f1(fr('mid'))}% of his shots from mid-range.`];
+    if(u>=22)return [p3>=40?'Shooting scorer':'Secondary scorer',`A second or third option: ${f1(u)}% usage, ${f1(p3)}% of his shots from three.`];
+    if(p3>=40)return ['Floor spacer',`Low-usage (${f1(u)}%) and ${f1(p3)}% of his shots are threes; his value is spacing and catch-and-shoot looks.`];
+    return [b==='G'?'Role guard':b==='C'?'Role big':'Role wing',`${f1(u)}% usage; does his work inside the flow of the offense.`]}
+  const pos=p.p;
+  if(pos==='QB'){if((m.scr||0)>=8)return ['Dual-threat QB',`Scrambles on ${f1(m.scr)}% of dropbacks and adds value on the ground.`];if((m.deep_q||0)>=13||(m.aggr||0)>=18)return ['Downfield passer',`${f1(m.deep_q)}% of throws go 20+ yards; he'll test tight windows.`];if((m.ttt||9)<=2.7)return ['Quick-game passer',`Gets the ball out in ${f1(m.ttt)} seconds on average; short, high-percentage throws.`];return ['Pocket passer',`Average depth of throw ${f1(m.adot_q)} yards.`]}
+  if(pos==='RB'){if((m.cshare||0)>=60&&(m.tshare||0)>=10)return ['Three-down back',`${f1(m.cshare)}% of team carries plus ${f1(m.tshare)}% of targets.`];if((m.cshare||0)>=55)return ['Workhorse back',`Takes ${f1(m.cshare)}% of his team's carries${(m.gl||0)>=50?` and ${f1(m.gl)}% inside the 10`:''}.`];if((m.tshare||0)>=12)return ['Pass-catching back',`Earns ${f1(m.tshare)}% of team targets, so he stays involved even when trailing.`];return ['Committee back',`${f1(m.cshare)}% of carries; the work is split.`]}
+  const role=a.role?a.role[0]:null,ts=m.tshare||0;
+  const lead=ts>=25?'Alpha target':ts>=18?'Featured target':'Secondary target';
+  return [`${lead}${role?` · ${role}`:''}`,`${f1(ts)}% target share${m.ayshare!=null?`, ${f1(m.ayshare)}% of air yards`:''}${m.adot!=null?`, ${f1(m.adot)}-yard average depth`:''}.${role?' '+a.role[1]:''}`];
+}
+// how his type lines up with this defense: returns [sentence, bonus] (bonus is a small % nudge used for ranking only)
+function typeFit(p,A,opp){
+  const a=A&&A.players&&A.players[String(p.id)],dd=A&&A.defense&&A.defense[String(opp)],o=D.teams[opp],NT=D.teams.length;if(!a||!dd)return null;
+  if(L==='nba'){const z=a.z||{},lg=A.league||{};let fit=0;for(const k in z)if(dd[k]&&dd[k].fg!=null&&lg[k]&&lg[k].fg!=null)fit+=z[k].fr/100*(dd[k].fg-lg[k].fg);
+    const top=Object.keys(z).filter(k=>dd[k]).sort((x,y)=>z[y].fr-z[x].fr)[0];if(!top)return null;const d=dd[top];
+    const soft=d.rk<=NT/3,hard=d.rk>2*NT/3;
+    return [`${Math.round(z[top].fr)}% of his shots come ${ZN2[top]}, where the ${nick(o)} allow ${f1(d.fg)}% (${ord(d.rk)} most of ${NT})${soft?', a soft spot':hard?', one of the stingier defenses there':''}. Weighted by where he shoots, they give up ${fit>=0?'+':''}${f1(fit)} FG% vs league average on his shots.`,clamp(fit/100,-.03,.03)]}
+  const r=dd.rk||{},rk=(k,lbl,val,fmt)=>r[k]?`${lbl} (${fmt?fmt(val):f1(val)}, ${ord(r[k])} friendliest of ${NT})`:null,b=k=>r[k]?(NT/2-r[k])/NT*.06:0;
+  const pos=p.p,role=a.role?a.role[0]:'';
+  let parts=[],bonus=0;
+  if(pos==='QB'){parts=[rk('pepa','pass EPA allowed',dd.pepa,x=>x.toFixed(2)),rk('press','pressure rate',dd.press,x=>f1(x)+'%')];bonus=b('pepa')}
+  else if(pos==='RB'){parts=[rk('repa','rush EPA allowed',dd.repa,x=>x.toFixed(2)),rk('rexp','10+ yard runs allowed',dd.rexp,x=>f1(x)+'%')];bonus=b('repa')}
+  else if(/Vertical/.test(role)){parts=[rk('deep','deep completion % allowed',dd.deep,x=>f1(x)+'%'),rk('pexp','20+ yard completions',dd.pexp,x=>f1(x)+'%')];bonus=b('deep')}
+  else if(/slot|Under|possession/i.test(role)||pos==='TE'){parts=[rk('mid','EPA allowed over the middle',dd.mid,x=>x.toFixed(2)),rk('yac','YAC allowed per catch',dd.yac)];bonus=b('mid')}
+  else{parts=[rk('out','EPA allowed outside',dd.out,x=>x.toFixed(2)),rk('pepa','pass EPA allowed',dd.pepa,x=>x.toFixed(2))];bonus=b('pepa')}
+  parts=parts.filter(Boolean);if(!parts.length)return null;
+  return [`For his type, the ${nick(o)} rank: ${parts.join('; ')}.`,clamp(bonus,-.03,.03)];
+}
+function caseOf(p,A){
+  const s=spotOf(p);if(!s)return null;const opp=s.nc.opp,o=D.teams[opp],K=KEYS[L];
+  return withP(p,()=>{
+    const cur=seasonRows(p),fit=typeFit(p,A,opp),ab=null,out=[];
+    for(const k of K.keys(p)){const x=s.stats[k];if(!x||!(x.avg>0)||x.avg<(K.min[k]||0))continue;const fn=x.sd[2];
+      const lean=x.pr.lean,e1=lean/x.avg-1,l5=cur.slice(-5).map(fn),f5=l5.length>=3?mean(l5)/x.avg-1:0;
+      const h=x.h&&x.h.n>=1&&x.h.avg!=null?x.h:null,hv=h?clamp(h.avg/x.avg-1,-.5,.5)*Math.min(h.n,4)/4:0;
+      const ds=P.b?defSplit(opp,P.b,fn):null,la=P.b?leagueAllowed(P.b,fn):0,mt=ds&&ds.all.n>=4&&la>0?ds.all.avg/la-1:null;
+      const tb=fit&&((L==='nba'&&['PTS','3PM','PRA'].includes(k))||(L==='nfl'&&!['PTD'].includes(k)))?fit[1]:0;
+      const score=e1+.5*hv+.3*clamp(f5,-.5,.5)+tb;
+      const why=[];
+      why.push(`Projects <b>${f1(x.pr.proj)}</b> (lean <b>${f1(lean)}</b>) vs his ${f1(x.avg)} average.`);
+      if(h)why.push(h.n>=2?`Averaged <b class="${h.avg>=x.avg?'up':'dn'}">${f1(h.avg)}</b> in ${h.n} games vs the ${esc(nick(o))} in the last ${L==='nba'?'year':'two years'} (${h.games.map(g=>fv(g[1])).join(', ')}).`:`One recent game vs them: ${fv(h.games?h.games[0][1]:h.avg)}.`);
+      if(mt!=null)why.push(`The ${esc(nick(o))} allow ${f1(ds.all.avg)} per game to ${esc(cfg().posName[P.b])} (${mt>=0?'+':''}${Math.round(mt*100)}% vs average).`);
+      if(Math.abs(f5)>=.1)why.push(`${f5>0?'Running hot':'Cooled off'}: ${f1(mean(l5))} over his last ${l5.length}.`);
+      out.push({k,sd:x.sd,proj:x.pr.proj,lean,avg:x.avg,score,why,h,mt,f5})}
+    out.sort((a,b)=>b.score-a.score);
+    const best=out.filter(x=>x.score>0).slice(0,2);
+    return {p,s,o,opp,arch:archetype(p,A),fit,best,all:out,top:best.length?best[0].score:(out[0]?out[0].score:-1)}});
+}
+function caseCard(c,opts={}){
+  if(!c)return '';const {p,o}=c,tm=D.teams[p.t],mi=injOf(p);
+  const list=c.best.length?c.best:opts.showAll?c.all.slice(0,2):[];
+  const stats=list.length?(c.best.length?'':`<p class="quiet">Nothing stands out above his normal level for this game. His two closest stats:</p>`)+list.map(x=>`<div class="cs"><div class="csh"><span class="csk">${esc(statName(x.k))}</span><b>${f1(x.lean)}</b><small>lean · ${f1(x.avg)} avg</small><span class="csg ${x.score>=.08?'up':x.score<0?'dn':''}" tabindex="0" data-tip="${esc(T('Case strength','~How far the lean sits above his average, plus half his recent edge against this team, a bit of current form and the type fit. Not a probability.'))}">${x.score>=0?'+':''}${Math.round(x.score*100)}%</span></div><ul>${x.why.map(w=>`<li>${w}</li>`).join('')}</ul></div>`).join('')
+    :`<p class="quiet">No stat stands out above his normal level for this game.</p>`;
+  return `<article class="case" style="--tcb:#${esc(tm.c)}">${opts.head!==false?`<div class="ch">${playerLink(p,`<b>${esc(p.n)}</b>`)}<small>${esc(tm.a)} ${c.s.nc.home?'vs':'@'} ${esc(o.a)} · ${esc(p.p)}${mi?` · <em style="color:${SCOL(mi.s)}">${esc(mi.s)}</em>`:''}</small></div>`:''}
+    ${c.arch?`<p class="arch"><span class="bdg acc">${esc(c.arch[0])}</span> ${esc(c.arch[1])}</p>`:''}
+    ${c.fit?`<p class="fit">${esc(c.fit[0])}</p>`:''}
+    ${stats}</article>`;
+}
+function renderCase(){
+  const box=$('caseBox');if(!box||!P)return;const s=spotOf(P);if(!s){box.hidden=true;return}box.hidden=false;
+  box.innerHTML=`<h2>Strongest stats vs the ${esc(nick(D.teams[s.nc.opp]))}</h2><p class="quiet">Loading…</p>`;
+  loadAdv(L).then(A=>{if(!P||VIEW!=='player')return;const c=caseOf(P,A);
+    box.innerHTML=`<h2>Strongest stats vs the ${esc(nick(D.teams[s.nc.opp]))}</h2><p class="sub">Ranked by how far the lean sits above his average, plus his recent games against them, current form and how his type of player fits this defense.</p>${caseCard(c,{head:false,showAll:true})}<p class="fine">The lean is the only back-tested part; history against a team is a weak signal on its own. Use this as the case to check, not a verdict.</p>`;reveal(box)});
+}
+
 // ---------------- hover / tap commentary
 const tipEl=document.createElement('div');tipEl.className='tip';tipEl.setAttribute('role','tooltip');document.body.appendChild(tipEl);
 let tipFor=null;
@@ -1118,6 +1208,7 @@ function setPlayer(p){
   replay($('whoBox'),'in');
   renderContext();render(true);
   replay($('ticket'),'in2');
+  renderCase();
   if(PTAB==='adv')renderAdv();
 }
 
@@ -1550,7 +1641,16 @@ function renderGame(gi){
     <div class="card2">${injCard(t,false)}</div></section>`};
   $('gameView').innerHTML=`<div class="band mast gmast"><div class="wrap"><div class="face big">${teamLink(a,`<div>${logoImg(ta)}<div class="lbl">${esc(ta.n)}</div><small>${esc(record(a))}</small></div>`)}<div class="vsx">@</div>${teamLink(h,`<div>${logoImg(th)}<div class="lbl">${esc(th.n)}</div><small>${esc(record(h))}</small></div>`)}</div>
     <div class="when">${esc(fmtDay(g[0]))} · ${esc(fmtTime(g[0]))}${venue?' · '+esc(venue):''}</div><div class="ctx">${rest(a)}${rest(h)}</div></div></div>
-  <div class="gcols"><section class="blk rv tapebox" style="--ac:#${esc(ta.c)};--hc:#${esc(th.c)}">${tape(a,h)}</section>${panel(a)}${panel(h)}</div>`;
+  <div class="gcols"><section class="blk rv bestbox" id="bestBox" style="grid-column:1/-1"><h2>Best plays in this game</h2><p class="quiet">Loading…</p></section><section class="blk rv tapebox" style="--ac:#${esc(ta.c)};--hc:#${esc(th.c)}">${tape(a,h)}</section>${panel(a)}${panel(h)}</div>`;
+  renderBest(g);
+}
+function renderBest(g){
+  loadAdv(L).then(A=>{const box=$('bestBox');if(!box||VIEW!=='game')return;
+    const cands=D.players.filter(p=>(p.t===g[1]||p.t===g[2])&&roleOf(p)>=(L==='nba'?18:5)&&!isOut(injOf(p)));
+    const cs=cands.map(p=>caseOf(p,A)).filter(c=>c&&c.best.length&&c.s.nc.ng===g).sort((x,y)=>y.top-x.top).slice(0,6);
+    box.innerHTML=`<h2>Best plays in this game</h2><p class="sub">The players with the strongest case, each with his best one or two stats and why: what type of player he is, how that fits this defense, his recent games against them and his form. Ranked by how far the lean sits above his average, nudged by history and fit.</p>
+      ${cs.length?`<div class="cases">${cs.map(c=>caseCard(c)).join('')}</div>`:'<p class="quiet">No standout plays for this game yet.</p>'}<p class="fine">Only the lean is back-tested; history against a team and the type fit are context, not proven edges.</p>`;
+    reveal(box)});
 }
 function tape(a,h){
   const sa=teamSummary(a),sh=teamSummary(h);if(!sa||!sh)return '<p class="quiet">Not enough games yet.</p>';

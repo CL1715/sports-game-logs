@@ -1047,7 +1047,7 @@ function renderSplits(){
 
 // model v2 settings, tuned on this season's back-test (see the Accuracy page)
 // v3: NBA adds per-minute x projected minutes (mw) and a light teammates-out shift (ab); NFL adds teammates-out and a backup-QB penalty (qb). Pace (dp) tested and left off.
-const GPL={nba:{wr:.3,ws:.6,wl:.25,dm:.25,dl:0,dr:0,dor:0,med:0,mw:.5,ab:.1,dp:0,qb:1,ml:.2,tfg:-.5,l3:-.1},nfl:{wr:.3,ws:.6,wl:.1,dm:.25,dl:.25,dr:.25,dor:.25,med:.5,mw:0,ab:.1,dp:0,qb:.7,ml:0,tfg:0,l3:0}};
+const GPL={nba:{wr:.3,ws:.6,wl:.25,dm:.25,dl:0,dr:0,dor:0,med:0,mw:.5,ab:.1,dp:0,qb:1,ml:.2,tfg:-.3,l3:0},nfl:{wr:.3,ws:.6,wl:.1,dm:.25,dl:.25,dr:.25,dor:.25,med:.5,mw:0,ab:.1,dp:0,qb:.7,ml:0,tfg:0,l3:0}};
 // ---- v3 pieces: who is missing tonight, team pace
 let BT_PLAYED=null;const PACEC={};
 function recentlyActive(q,t){const gs=teamGames(t,[curSeason()]).slice(-5).map(x=>x.g);if(gs.length<3)return false;const s=new Set(q.g.filter(r=>!isDNP(r)).map(r=>r[0]));return gs.filter(g=>s.has(g)).length>=2}
@@ -1119,10 +1119,11 @@ function project(sd,nc){
   const lk=nc.home?'home':'away';
   if(me[lk].n>=5&&all>0){const m=clamp(1+GP.dl*(me[lk].avg/all-1),.94,1.06);if(Math.abs(m-1)>.004){f*=m;adj.push([nc.home?'Home game':'Road game',pctS(m),m>=1?'up':'dn',`he averages ${f1(me[lk].avg)} ${nc.home?'at home':'on the road'} vs ${f1(all)} overall.`])}}
   if(nc.rb&&me[nc.rb].n>=4&&all>0){const m=clamp(1+GP.dr*(me[nc.rb].avg/all-1),.94,1.06);if(Math.abs(m-1)>.004){f*=m;adj.push([c.restLbl[nc.rb],pctS(m),m>=1?'up':'dn',`he averages ${f1(me[nc.rb].avg)} in that spot.`])}}
-  // NBA recent-signal corrections (back-tested out of sample: ~0.4% smaller misses, right direction ~55%):
-  // minutes in his last game stick more than averages assume; hot team shooting and his hot 3-point shooting regress.
+  // NBA recent-signal corrections. Checked on this season and, untouched, on all of last season (better every month):
+  // minutes in his last game stick more than averages assume (a 2-games-ago placebo shows nothing); hot team shooting cools off.
+  // His own 3-point luck (l3) helped this season but not last season, so it's off.
   if(L==='nba'&&pr.length>=5){let g=1;const pm=(()=>{const mc=[[pr.slice(-5),.5],[pr.slice(-10),.3],[cur,.2]].filter(x=>x[0].length>=3);return mc.reduce((a,x)=>a+mean(x[0].map(r=>v(r,'MIN')))*x[1],0)/mc.reduce((a,x)=>a+x[1],0)})();
-    const lm=v(pr[pr.length-1],'MIN');if(GP.ml&&pm>0){const d=GP.ml*clamp(lm/pm-1,-.6,1);g+=d;if(Math.abs(d)>.004)adj.push(['Last game\u2019s minutes',pctS(1+d),d>=0?'up':'dn',`${Math.round(lm)} minutes last game vs ${f1(pm)} projected. Recent minutes changes tend to stick.`])}
+    const lm=v(pr[Math.max(0,pr.length-1-(GP.mlag||0))],'MIN');if(GP.ml&&pm>0){const d=GP.ml*clamp(lm/pm-1,-.6,1);g+=d;if(Math.abs(d)>.004)adj.push(['Last game\u2019s minutes',pctS(1+d),d>=0?'up':'dn',`${Math.round(lm)} minutes last game vs ${f1(pm)} projected. Recent minutes changes tend to stick.`])}
     const tf=teamFgRel(P.t);if(GP.tfg&&tf!=null){const d=GP.tfg*clamp(tf,-.6,1);g+=d;if(Math.abs(d)>.004)adj.push(['Team shooting luck',pctS(1+d),d>=0?'up':'dn',`${D.teams[P.t].a} has shot ${tf>=0?'+':''}${Math.round(tf*100)}% vs the league field-goal rate over its last 10. Team shooting runs tend to cool off (or heat up).`])}
     if(GP.l3&&['PTS','3PM','PRA','P+R','P+A'].includes(sd[0])){const r8=pr.slice(-8),a8=r8.reduce((a,r)=>a+v(r,'3PA'),0),pool=pr.filter(r=>D.games[r[0]][1]>=cs-1),ap=pool.reduce((a,r)=>a+v(r,'3PA'),0);
       if(a8>=8&&ap>0){const p8=r8.reduce((a,r)=>a+v(r,'3PM'),0)/a8,pp=Math.max(.15,pool.reduce((a,r)=>a+v(r,'3PM'),0)/ap),d=GP.l3*clamp(p8/pp-1,-.6,1);g+=d;if(Math.abs(d)>.004)adj.push(['His 3-point luck',pctS(1+d),d>=0?'up':'dn',`${Math.round(p8*100)}% from three over his last 8 vs ${Math.round(pp*100)}% over two seasons; expect it to move back.`])}}
@@ -1148,7 +1149,7 @@ function renderProj(){
   let h=`<div class="phead"><h2>Projection vs the ${esc(nick(o))}</h2><span class="sub2">${nc.home?'Home':'Away'} · ${esc(new Date(nc.ng[0]).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'}))}</span></div>
   <p class="sub">Blends his recent form and season averages${L==='nba'?' with his per-minute production times projected minutes':''}, then adjusts for the matchup, teammates who are out${L==='nfl'?', a backup QB, home or away and rest':''}. Floor and upside are his typical off and good nights (20th and 80th percentile). Hover a row to see how it was built.</p>`;
   if(notes.length)h+=`<p class="pnote">${notes.join(' ')}</p>`;
-  h+=`<div class="prow phd"><span></span><span>Floor</span><span>Standard</span><span class="plh" tabindex="0" data-tip="${esc(T('Lean','~A more aggressive number. The standard is built to miss by as little as possible on average, which keeps it close to his usual output (and usually close to the market). The lean pushes further in the direction the evidence points.',L==='nba'?'~Update (model m6): the minutes signal that gave the lean its edge now lives in the standard, which made the standard about twice as far ahead of a plain season average. What\u2019s left in the lean is a bolder stretch of the same evidence; in the back-test it lands on the right side only about 51% of the time, so treat the standard as the main number.':'~NFL: it leans on how the opponent has defended his position over their last 4 games. In the back-test it landed on the right side only about 50% of the time, a coin flip, so it is not a proven edge yet. It is tracked on the Accuracy page.','~Results are tracked on the Accuracy page.'))}">Lean</span><span>Upside</span><span class="pbar"></span></div>`;
+  h+=`<div class="prow phd"><span></span><span>Floor</span><span>Standard</span><span class="plh" tabindex="0" data-tip="${esc(T('Lean','~A more aggressive number. The standard is built to miss by as little as possible on average, which keeps it close to his usual output (and usually close to the market). The lean pushes further in the direction the evidence points.',L==='nba'?'~Update (model m7): the minutes signal that gave the lean its edge now lives in the standard, which made the standard about twice as far ahead of a plain season average. What\u2019s left in the lean is a bolder stretch of the same evidence; in the back-test it lands on the right side only about 51% of the time, so treat the standard as the main number.':'~NFL: it leans on how the opponent has defended his position over their last 4 games. In the back-test it landed on the right side only about 50% of the time, a coin flip, so it is not a proven edge yet. It is tracked on the Accuracy page.','~Results are tracked on the Accuracy page.'))}">Lean</span><span>Upside</span><span class="pbar"></span></div>`;
   h+=rows.map(([sd,p],i)=>{
     const tip=T(`${sd[1]}: how we got ${f1(p.proj)}`,...p.comps.map(x=>[x[0][0].toUpperCase()+x[0].slice(1),f1(x[1])]),['Starting point',f1(p.base),'b'],...(p.adj.length?p.adj.flatMap(a=>[[a[0],a[1],a[2]],'~'+a[3]]):['~No matchup or situation adjustments (not enough games to trust them).']),['Floor · standard · upside',`${f1(p.floor)} · ${f1(p.proj)} · ${f1(p.up)}`,'b'],['Lean',f1(p.lean),p.lean>=p.proj?'up':'dn'],...(p.leanWhy.length?p.leanWhy.flatMap(a=>[[a[0],a[1],a[2]],'~'+a[3]]):['~Nothing pushes the lean away from the standard here.']),`~Floor and upside come from his last ${p.n} games.`);
     const mx=Math.max(p.up,p.rec,p.proj,p.lean)*1.15||1,X=x=>(clamp(x/mx,0,1)*100).toFixed(1)+'%';
@@ -2013,7 +2014,7 @@ function tape(a,h){
 }
 
 // ---------------- projection export (used by the hourly snapshot job and the backtest)
-const MODEL_V='m6';
+const MODEL_V='m7';
 window.__glModelVersion=MODEL_V;
 function resetCaches(){for(const k in FGC)delete FGC[k];for(const k in ACTC)delete ACTC[k];for(const k in SPOT)delete SPOT[k];for(const k in DEFC)delete DEFC[k];for(const k in PACEC)delete PACEC[k];buildTG();buildTGS()}
 function isStarter(p){
@@ -2037,9 +2038,10 @@ function asOf(full,date){
   for(const p of full.players)for(const r of p.g){const g=full.games[r[0]];if(g[0]===date){teamOn[p.id]=r[1];if(!isDNP(r))playedOn.add(String(p.id));const home=r[3]?r[1]:r[2],away=r[3]?r[2]:r[1];todays[r[0]]=[date+'T23:00Z',home,away]}}
   const players=full.players.map(p=>{const g=p.g.filter(keep);return {...p,t:p.id in teamOn?teamOn[p.id]:g.length?g[g.length-1][1]:p.t,g}});
   const last={};for(const p of players)for(const r of p.g){const d=full.games[r[0]][0];if(!last[r[1]]||d>last[r[1]])last[r[1]]=d}
-  return {data:{...full,players,teams:full.teams.map((t,i)=>({...t,l:last[i]||''})),sched:Object.values(todays)},played:new Set(Object.keys(teamOn)),playedOn};
+  const sg=full.games.find(g=>g[0]===date);
+  return {data:{...full,season:sg?sg[1]:full.season,players,teams:full.teams.map((t,i)=>({...t,l:last[i]||''})),sched:Object.values(todays)},played:new Set(Object.keys(teamOn)),playedOn};
 }
-window.__glExport=async function(mode,lg){
+window.__glExport=async function(mode,lg,opts={}){
   await ensure(lg);const full=D,realNow=Date.now,minRole=L==='nba'?12:4;
   try{
     if(mode==='live'){
@@ -2053,9 +2055,9 @@ window.__glExport=async function(mode,lg){
       return out;
     }
     // backtest: replay every game date of the current season (after the first two weeks)
-    const cs=full.season,dates=[...new Set(full.games.filter(g=>g[1]===cs&&g[2]===2).map(g=>g[0]))].sort();
-    const start=dates.length>14?dates[L==='nba'?14:Math.min(dates.length-1,8)]:dates[dates.length-1],out=[];
-    for(const d of dates.filter(x=>x>=start)){
+    const cs=opts.season||full.season,dates=[...new Set(full.games.filter(g=>g[1]===cs&&g[2]===2).map(g=>g[0]))].sort();
+    const start=dates.length>14?dates[L==='nba'?14:Math.min(dates.length-1,8)]:dates[dates.length-1],out=[],ev=opts.every||1;
+    for(const d of dates.filter(x=>x>=start).filter((x,i)=>i%ev===0)){
       const {data,played,playedOn}=asOf(full,d);D=data;BT_PLAYED=playedOn;Date.now=()=>Date.parse(d+'T12:00Z');resetCaches();
       const cands=D.players.filter(p=>played.has(String(p.id))&&seasonRows(p).length>=3&&roleOf(p)>=minRole);
       out.push(...exportRows(cands,d,0));
@@ -2168,7 +2170,7 @@ function renderAccBody(){
     $('accIntro').textContent=`Every projection is saved before the game and graded against the real box score. ${nLive?`${nLive} live projections graded so far, plus`:'Live tracking just started, so for now this mostly shows'} a back-test of this season: what the current model would have said before each game using only earlier games.`;
     box.innerHTML=`<div class="hwrap"><section class="blk rv"><div class="accf">
       ${accChips('src',[['all','Live + back-test'],['live','Live only'],['bt','Back-test']])}
-      ${accChips('per',[['7','Last 7 days'],['30','Last 30 days'],['season','Season']])}
+      ${accChips('per',[['season','Whole season'],['30','Last 30 days'],['7','Last 7 days']])}
       ${accChips('ver',[['all','All verdicts'],['strong','Strong spots'],['neutral','Neutral'],['tough','Tough spots'],['fav','Favorable list'],['hist','History spots']])}
       ${accChips('role',[['all','All players'],['reg',roleLbl]])}
       ${accChips('pos',[['all','All positions'],...poss.map(x=>[x,x])])}

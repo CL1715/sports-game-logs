@@ -537,6 +537,11 @@ td.tc{font-weight:700}
 .plegs{list-style:none;margin:6px 0;padding:0;display:flex;flex-direction:column;gap:6px}.plegs li{display:flex;gap:8px;font-size:14px}.plegs .lm{width:16px;font-weight:800;text-align:center}.plegs li.win .lm{color:var(--good)}.plegs li.loss .lm{color:var(--bad)}.plegs li.live .lm{color:#d0021b}
 .plegs .lw{display:block;color:var(--mut)}.refl{font-size:14px;margin:8px 0 0;padding:8px 10px;border-radius:8px;background:var(--soft)}
 .pats{margin:6px 0 0;padding-left:18px;font-size:15px}.pats li{margin:4px 0}
+.dpager{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}.dpager .dnav{font-size:22px;line-height:1;padding:6px 16px}.dpager .dnav:disabled{opacity:.3;cursor:default}
+.dlab{display:flex;align-items:baseline;gap:10px}.dlab b{font:800 26px/1.1 "Barlow Condensed",sans-serif}.dlab small{color:var(--mut)}
+.ddots{display:flex;gap:6px;margin-left:auto}.dd{width:9px;height:9px;border-radius:50%;border:0;padding:0;background:var(--line);cursor:pointer}.dd[aria-current=true]{background:var(--acc);width:22px;border-radius:5px}
+.dpanel.sl{animation:dsl .35s var(--ease)}.dpanel.sr{animation:dsr .35s var(--ease)}@keyframes dsl{from{opacity:0;translate:30px 0}}@keyframes dsr{from{opacity:0;translate:-30px 0}}
+.hcols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start;margin-bottom:22px}@media(max-width:900px){.hcols2{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1798,17 +1803,28 @@ function renderHome(){
   const starHtml=sp.length?sp.map(p=>{const s=spotOf(p),mi=injOf(p),K=KEYS[L].show(p),ng=nextGame(p.t),o=ng?D.teams[ng[1]===p.t?ng[2]:ng[1]]:null;
     return `<div class="srow"><a class="sname" href="#p-${L}-${encodeURIComponent(p.id)}"><b>${esc(p.n)}</b><small>${esc(D.teams[p.t].a)} · ${esc(p.p)}${o?` · next ${ng[1]===p.t?'vs':'@'} ${esc(o.a)} ${esc(new Date(ng[0]).toLocaleDateString([],{weekday:'short'}))}`:''}${mi?` · <em style="color:${SCOL(mi.s)}">${esc(mi.s)}</em>`:''}</small></a>
       <span class="sstats">${s?K.map(k=>s.stats[k]?`<span tabindex="0" data-tip="${esc(T(s.stats[k].sd[1],['Standard',f1(s.stats[k].pr.proj),'b'],['Floor · upside',`${f1(s.stats[k].pr.floor)} · ${f1(s.stats[k].pr.up)}`],['Season avg',f1(s.stats[k].avg)]))}"><b>${f1(s.stats[k].pr.proj)}</b><small>${esc(statName(k))}</small></span>`:'').join(''):'<small class="quiet">No upcoming game</small>'}</span>${s?withP(p,()=>badge(s)):''}<button class="unstar" data-unstar="${esc(p.id)}" aria-label="Unstar ${esc(p.n)}">×</button></div>`}).join(''):`<p class="quiet">Tap the star on any player's page to follow them here.</p>`;
-  const dayHtml=Object.entries(days).map(([d,gs])=>`<h3 class="day">${esc(d)}<small>${gs.length} game${gs.length>1?'s':''}</small></h3><div class="games">${gs.map(gameCard).join('')}</div>`).join('')||`<p class="quiet">No games scheduled in the next few days.</p>`;
+  // one day at a time, with arrows to step through
+  const dk=Object.keys(days);HDAY[L]=Math.min(HDAY[L]||0,Math.max(0,dk.length-1));
+  const dayHtml=dk.length?`<div class="dpager"><button class="chip dnav" data-dstep="-1" aria-label="Previous day">‹</button><div class="dlab"><b id="dayLbl"></b><small id="dayCnt"></small></div><button class="chip dnav" data-dstep="1" aria-label="Next day">›</button>
+    <div class="ddots">${dk.map((d,i)=>`<button class="dd" data-dday="${i}" aria-label="${esc(d)}"></button>`).join('')}</div></div>
+    ${dk.map((d,i)=>`<div class="dpanel" data-day="${i}" data-lbl="${esc(d)}" data-n="${days[d].length}" hidden><div class="games">${days[d].map(gameCard).join('')}</div></div>`).join('')}`:`<p class="quiet">No games scheduled in the next few days.</p>`;
   const top=spots[0],nextG=games[0];
   const strip=`<div class="hstrip"><div><b>${games.length}</b><small>upcoming game${games.length===1?'':'s'}</small></div>${nextG?`<a href="#${gameKey(nextG)}"><b>${esc(until(nextG[0])||fmtTime(nextG[0]))}</b><small>next: ${esc(D.teams[nextG[2]].a)} @ ${esc(D.teams[nextG[1]].a)}</small></a>`:''}${top?`<a href="#p-${L}-${encodeURIComponent(top[0].id)}"><b>+${Math.round(top[1].best.edge*100)}%</b><small>top spot: ${esc(top[0].n)}</small></a>`:''}<div><b>${sp.length}</b><small>starred</small></div></div>`;
   $('homeView').innerHTML=`<div class="band hero">${heroArt()}<div class="wrap"><h1>${c.name} ${L==='nba'?'slate':'this week'}</h1><p>${esc(c.thru(D))}</p>${strip}</div></div>
-  <div class="hwrap">${forYou()}<section class="blk">${dayHtml}</section>
-  <div class="hcols"><div><section class="blk rv"><h2>History spots</h2><p class="sub">Players who've faced tonight's opponent ${L==='nba'?'2+ times in the last year':'2+ times in the last two years'}, averaged 10%+ above tonight's projection against them, and beat it in most of those games. The small numbers are those games, newest last.</p>${histHtml}</section>
+  <div class="hwrap">${forYou()}<section class="blk" id="dayBox">${dayHtml}</section>
+  <div class="hcols2"><section class="blk rv"><h2>History spots</h2><p class="sub">Players who've faced tonight's opponent ${L==='nba'?'2+ times in the last year':'2+ times in the last two years'}, averaged 10%+ above tonight's projection against them, and beat it in most of those games. The small numbers are those games, newest last.</p>${histHtml}</section>
   <section class="blk rv"><h2>Favorable spots</h2><p class="sub">Ranked by situational edge: how much the matchup, home or away, rest and recent form push a stat above his normal level. Hover the chips and numbers for the why.</p>${favHtml}</section></div>
-  <section class="blk rv"><h2>Starred</h2><p class="sub">Your followed ${c.name} players and their projections for the next game.</p>${starHtml}</section></div></div>`;
-  liveKick();
+  <section class="blk rv"><h2>Starred</h2><p class="sub">Your followed ${c.name} players and their projections for the next game.</p>${starHtml}</section></div>`;
+  showDay(HDAY[L]||0,0);liveKick();
 }
-$('homeView').addEventListener('click',e=>{const b=e.target.closest('[data-unstar]');if(!b)return;e.preventDefault();const s=stars(),i=s.indexOf(b.dataset.unstar);if(i>=0)s.splice(i,1);save();renderHome();reveal($('homeView'))});
+const HDAY={};
+function showDay(i,dir){const ps=[...$('homeView').querySelectorAll('.dpanel')];if(!ps.length)return;i=Math.max(0,Math.min(ps.length-1,i));HDAY[L]=i;
+  ps.forEach((p,j)=>{p.hidden=j!==i;if(j===i&&dir){p.classList.remove('sl','sr');void p.offsetWidth;p.classList.add(dir>0?'sl':'sr')}});
+  const p=ps[i];$('dayLbl').textContent=p.dataset.lbl;$('dayCnt').textContent=`${p.dataset.n} game${p.dataset.n==='1'?'':'s'}`;
+  $('homeView').querySelectorAll('.dd').forEach((b,j)=>b.setAttribute('aria-current',j===i));
+  const [pv,nx]=$('homeView').querySelectorAll('.dnav');pv.disabled=i===0;nx.disabled=i===ps.length-1;
+  for(const c of p.querySelectorAll('.gcard'))c.classList.add('on')}
+$('homeView').addEventListener('click',e=>{const st=e.target.closest('[data-dstep]');if(st){showDay((HDAY[L]||0)+ +st.dataset.dstep,+st.dataset.dstep);return}const dd=e.target.closest('[data-dday]');if(dd){const i=+dd.dataset.dday;showDay(i,i>(HDAY[L]||0)?1:-1);return}const b=e.target.closest('[data-unstar]');if(!b)return;e.preventDefault();const s=stars(),i=s.indexOf(b.dataset.unstar);if(i>=0)s.splice(i,1);save();renderHome();reveal($('homeView'))});
 
 // ---------------- team page
 function teamSummary(t){const gs=teamGames(t,[curSeason()]);if(!gs.length)return null;const f=k=>mean(gs.map(x=>x.f[C[k]-7])),a=k=>mean(gs.map(x=>x.a[C[k]-7]));

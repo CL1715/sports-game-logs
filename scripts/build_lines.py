@@ -26,9 +26,14 @@ UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, 
       "Accept": "application/json"}
 
 PP_LEAGUE = {"nba": 7, "nfl": 9}
-PP_STAT = {"nba": {"Points": "PTS", "Rebounds": "REB", "Assists": "AST", "3-PT Made": "3PM", "Pts+Rebs+Asts": "PRA"},
+PP_STAT = {"nba": {"Points": "PTS", "Rebounds": "REB", "Assists": "AST", "3-PT Made": "3PM", "Pts+Rebs+Asts": "PRA",
+                   "Pts+Rebs": "P+R", "Pts+Asts": "P+A", "Rebs+Asts": "R+A", "Blks+Stls": "STL+BLK", "Steals": "STL",
+                   "Blocked Shots": "BLK", "Turnovers": "TO", "3-PT Attempted": "3PA", "Free Throws Attempted": "FTA",
+                   "FG Attempted": "FGA"},
            "nfl": {"Pass Yards": "PYD", "Pass TDs": "PTD", "Rush Yards": "RYD", "Receiving Yards": "RECYD",
-                   "Receptions": "REC", "Rush+Rec Yds": "R+R YDS"}}
+                   "Receptions": "REC", "Rush+Rec Yds": "R+R YDS", "Pass Attempts": "ATT", "Pass Completions": "CMP",
+                   "Rush Attempts": "CAR", "INT": "INT", "Pass INTs": "INT", "Interceptions": "INT", "Rec Targets": "TGT",
+                   "Pass+Rush Yds": "P+R YDS"}}
 
 
 def fetch(url):
@@ -61,11 +66,28 @@ def load_base(lg):
     return d, by_name, abbr, start
 
 
+ALIAS_TEAM = {"WAS": "WSH", "WSH": "WAS", "LAR": "LA", "LA": "LAR", "NOP": "NO", "NO": "NOP", "GSW": "GS", "GS": "GSW",
+              "SAS": "SA", "SA": "SAS", "NYK": "NY", "NY": "NYK", "UTA": "UTAH", "UTAH": "UTA", "PHO": "PHX", "PHX": "PHO",
+              "JAC": "JAX", "JAX": "JAC"}
+
+
 def match(by_name, abbr, name, team=None):
-    ps = by_name.get(norm(name)) or []
-    if team and len(ps) > 1:
-        ps = [p for p in ps if abbr[p["t"]] == team] or ps
-    return ps[0] if len(ps) == 1 or (ps and team) else None
+    """Exact normalized name first (team breaks ties); then same last name + first initial on the same team."""
+    n = norm(name)
+    ps = by_name.get(n) or []
+    teams = {team, ALIAS_TEAM.get(team)} if team else set()
+    if len(ps) > 1 and team:
+        ps = [p for p in ps if abbr[p["t"]] in teams] or ps
+    if ps:
+        return ps[0] if len(ps) == 1 or team else None
+    if not team or " " not in n:
+        return None
+    first, last = n.split(" ", 1)
+    cands = [p for k, lst in by_name.items() if k.endswith(" " + last) and k[:1] == first[:1] for p in lst if abbr[p["t"]] in teams]
+    return cands[0] if len(cands) == 1 else None
+
+
+MISSED = set()
 
 
 def prizepicks(lg, by_name, abbr):
@@ -90,7 +112,10 @@ def prizepicks(lg, by_name, abbr):
         if not pp or pp.get("combo") or "+" in str(pp.get("name", "")):
             continue
         p = match(by_name, abbr, pp.get("name"), pp.get("team"))
-        if not p or a.get("line_score") is None or not a.get("start_time"):
+        if not p:
+            MISSED.add(f'{pp.get("name")} ({pp.get("team")})')
+            continue
+        if a.get("line_score") is None or not a.get("start_time"):
             continue
         st = datetime.fromisoformat(a["start_time"])
         out.append((st.astimezone(ET).date().isoformat(), p, stat, float(a["line_score"]), None, st))
@@ -185,7 +210,8 @@ def main():
                     continue
                 rows[f"{day}|{p['id']}|{stat}|{src}"] = [day, str(p["id"]), stat, src, line, lad, int(time.time())]
                 n += 1
-            print(f"{lg} {src}: {len(got)} lines found, {n} pre-game saved")
+            print(f"{lg} {src}: {len(got)} lines matched, {n} pre-game saved; {len(MISSED)} names not matched: {sorted(MISSED)[:25]}")
+            MISSED.clear()
         with open(path, "w") as f:
             json.dump(saved, f, separators=(",", ":"))
         print(f"{lg}: {len(rows)} lines on file")

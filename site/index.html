@@ -402,7 +402,7 @@ td.tc{font-weight:700}
   .mast .wrap{grid-template-columns:minmax(0,1fr)}
   .layout{display:flex;flex-direction:column}
   .col-main,.col-side{display:contents}
-  #projBox{order:1}.stats{order:2}#lineBox{order:3}#ticket{order:4}#injOwn{order:5}#injOpp{order:6}#newsCard{order:7}#splitBox{order:8}#wwBox{order:9}.match{order:10}
+  #ptabs{order:-2}#liveP{order:-1}#caseBox{order:1}#advBox{order:1}.stats{order:2}.match{order:3}#ticket{order:4}#projBox{order:5}#injOwn{order:6}#injOpp{order:7}#lineBox{order:8}#splitBox{order:9}#wwBox{order:10}#newsCard{order:11}
   .layout>*,.col-main>*,.col-side>*{width:100%}
 }
 @media(min-width:700px) and (max-width:1080px){.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#ticket,.stats,.match,#newsCard,#projBox,#splitBox,#lineBox,#wwBox{grid-column:1/-1}}
@@ -542,6 +542,25 @@ td.tc{font-weight:700}
 .ddots{display:flex;gap:6px;margin-left:auto}.dd{width:9px;height:9px;border-radius:50%;border:0;padding:0;background:var(--line);cursor:pointer}.dd[aria-current=true]{background:var(--acc);width:22px;border-radius:5px}
 .dpanel.sl{animation:dsl .35s var(--ease)}.dpanel.sr{animation:dsr .35s var(--ease)}@keyframes dsl{from{opacity:0;translate:30px 0}}@keyframes dsr{from{opacity:0;translate:-30px 0}}
 .hcols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start;margin-bottom:22px}@media(max-width:900px){.hcols2{grid-template-columns:1fr}}
+
+/* declutter + motion polish */
+h2 .info{display:inline-grid;place-items:center;width:20px;height:20px;margin-left:10px;border-radius:50%;border:1.5px solid var(--line);background:none;color:var(--mut);font:italic 700 12px Georgia,serif;cursor:help;vertical-align:middle;transition:background .2s,color .2s,border-color .2s}
+h2 .info:hover,h2 .info:focus-visible{background:var(--acc);border-color:var(--acc);color:#fff}
+.fold>h2{cursor:pointer;display:flex;align-items:center;gap:0;user-select:none}.fold>h2::after{content:'';margin-left:auto;width:10px;height:10px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);rotate:45deg;translate:0 -3px;transition:rotate .3s var(--ease),translate .3s var(--ease)}
+.fold.open>h2::after{rotate:225deg;translate:0 3px}.fold:not(.open)>:not(h2){display:none}.fold:not(.open)>h2{margin-bottom:0}
+.fold.open>:not(h2){animation:foldIn .35s var(--ease) both}@keyframes foldIn{from{opacity:0;translate:0 -6px}}
+.fold:not(.open){padding-top:18px;padding-bottom:18px}.fold:not(.open):hover{box-shadow:0 6px 20px rgb(0 0 0/.07)}
+.lst:not(.all)>*:nth-child(n+7){display:none}.lst.all>*:nth-child(n+7){animation:foldIn .35s var(--ease) both}.chip.more{margin-top:10px;width:100%;justify-content:center}
+.blk{transition:box-shadow .3s var(--ease),transform .3s var(--ease)}
+a,button,.chip{-webkit-tap-highlight-color:transparent}
+.gcard{transition:transform .25s var(--ease),box-shadow .25s var(--ease)}.gcard:hover{transform:translateY(-3px)}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.accf{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.fsel{position:relative}.fsel select{appearance:none;-webkit-appearance:none;font:600 14px Barlow,sans-serif;padding:8px 30px 8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:border-color .2s,background .2s}
+.fsel::after{content:'';position:absolute;right:13px;top:50%;width:6px;height:6px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);rotate:45deg;translate:0 -70%;pointer-events:none}
+.fsel select:hover{border-color:var(--mut)}.fsel.set select{background:var(--ink);color:var(--bg);border-color:var(--ink)}.fsel.set::after{border-color:var(--bg)}
+@media(max-width:640px){.dpager{flex-wrap:nowrap;gap:8px}.ddots{display:none}.dlab{flex:1;justify-content:center;flex-direction:column;align-items:center;gap:0}.dlab b{font-size:21px}}
 </style>
 </head>
 <body>
@@ -1427,6 +1446,25 @@ function explain(p,k,ref,gb){
   return {a,ref,avg,lines,eff,main};
 }
 
+
+// ---------------- declutter: section explanations move into an (i) next to the heading; long sections fold
+const FOLD_IDS=new Set(['lineBox','splitBox','wwBox']),FOLD_TITLES=['By stat','Recent results','Favorable list, day by day','Situational splits','With / without'];
+function tidy(){
+  for(const sec of document.querySelectorAll('section.blk')){
+    const h2=sec.querySelector(':scope > h2, :scope > .phead2 > h2')||sec.querySelector('h2');if(!h2||h2.closest('.drop'))continue;
+    const notes=[...sec.querySelectorAll(':scope > p.sub:not([id]), :scope > p.fine:not([id])')];
+    if(notes.length){let b=h2.querySelector('.info');const txt=notes.map(n=>'~'+n.textContent.trim()).filter(t=>t.length>1);
+      if(!b){b=document.createElement('button');b.type='button';b.className='info';b.textContent='i';b.setAttribute('aria-label','About this section');h2.appendChild(b);b.dataset.notes=''}
+      b.dataset.notes=(b.dataset.notes?b.dataset.notes+'\n':'')+txt.join('\n');b.dataset.tip=[h2.firstChild&&h2.firstChild.textContent?h2.firstChild.textContent.trim():'About',b.dataset.notes].join('\n');notes.forEach(n=>n.remove())}
+    const title=(h2.firstChild&&h2.firstChild.textContent||'').trim(),key=sec.id||title;
+    if(!sec.classList.contains('fold')&&(FOLD_IDS.has(sec.id)||FOLD_TITLES.some(t=>title.startsWith(t)))){sec.classList.add('fold');if(saved.fold&&saved.fold[key])sec.classList.add('open');sec.dataset.fk=key}
+  }
+}
+let TIDY=0;new MutationObserver(()=>{if(!TIDY)TIDY=requestAnimationFrame(()=>{TIDY=0;tidy()})}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('click',e=>{
+  const m=e.target.closest('[data-more]');if(m){const l=m.previousElementSibling;l.classList.add('all');m.remove();return}
+  const h=e.target.closest('.fold > h2');if(!h||e.target.closest('.info,a,button'))return;const sec=h.parentNode;sec.classList.toggle('open');(saved.fold||(saved.fold={}))[sec.dataset.fk]=sec.classList.contains('open');save()});
+
 // ---------------- hover / tap commentary
 const tipEl=document.createElement('div');tipEl.className='tip';tipEl.setAttribute('role','tooltip');document.body.appendChild(tipEl);
 let tipFor=null;
@@ -1776,7 +1814,7 @@ async function route(){
     if(h==='picks'){await ensure(D?L:(saved.league==='nfl'?'nfl':'nba'));show('picks');renderPicks();setCrumb('Pick journal');scrollTo(0,0);return}
     if((m=h.match(/^acc-(nba|nfl)$/))){await ensure(m[1]);show('acc');renderAcc();setCrumb('Projection accuracy');scrollTo(0,0);return}
     m=h.match(/^home-(nba|nfl)$/);await ensure(m?m[1]:(saved.league==='nfl'?'nfl':'nba'));renderHome();show('home');scrollTo(0,0);
-  }catch(e){$('thru').textContent='Could not load stats.';console.error(e)}
+  }catch(e){$('thru').textContent='Could not load stats.';console.error(e);window.__lastErr=String(e&&e.stack||e)}
 }
 addEventListener('hashchange',route);
 const go=hash=>{if(location.hash==='#'+hash)route();else location.hash=hash};
@@ -1862,8 +1900,8 @@ function renderHome(){
   const strip=`<div class="hstrip"><div><b>${games.length}</b><small>upcoming game${games.length===1?'':'s'}</small></div>${nextG?`<a href="#${gameKey(nextG)}"><b>${esc(until(nextG[0])||fmtTime(nextG[0]))}</b><small>next: ${esc(D.teams[nextG[2]].a)} @ ${esc(D.teams[nextG[1]].a)}</small></a>`:''}${top?`<a href="#p-${L}-${encodeURIComponent(top[0].id)}"><b>+${Math.round(top[1].best.edge*100)}%</b><small>top spot: ${esc(top[0].n)}</small></a>`:''}<div><b>${sp.length}</b><small>starred</small></div></div>`;
   $('homeView').innerHTML=`<div class="band hero">${heroArt()}<div class="wrap"><h1>${c.name} ${L==='nba'?'slate':'this week'}</h1><p>${esc(c.thru(D))}</p>${strip}</div></div>
   <div class="hwrap">${forYou()}<section class="blk" id="dayBox">${dayHtml}</section>
-  <div class="hcols2"><section class="blk rv"><h2>History spots</h2><p class="sub">Players who've faced tonight's opponent ${L==='nba'?'2+ times in the last year':'2+ times in the last two years'}, averaged 10%+ above tonight's projection against them, and beat it in most of those games. The small numbers are those games, newest last.</p>${histHtml}</section>
-  <section class="blk rv"><h2>Favorable spots</h2><p class="sub">Ranked by situational edge: how much the matchup, home or away, rest and recent form push a stat above his normal level. Hover the chips and numbers for the why.</p>${favHtml}</section></div>
+  <div class="hcols2"><section class="blk rv"><h2>History spots</h2><p class="sub">Players who've faced tonight's opponent ${L==='nba'?'2+ times in the last year':'2+ times in the last two years'}, averaged 10%+ above tonight's projection against them, and beat it in most of those games. The small numbers are those games, newest last.</p><div class="lst">${histHtml}</div>${hs.length>6?`<button class="chip more" data-more>Show all ${hs.length}</button>`:''}</section>
+  <section class="blk rv"><h2>Favorable spots</h2><p class="sub">Ranked by situational edge: how much the matchup, home or away, rest and recent form push a stat above his normal level. Hover the chips and numbers for the why.</p><div class="lst">${favHtml}</div>${spots.length>6?`<button class="chip more" data-more>Show all ${spots.length}</button>`:''}</section></div>
   <section class="blk rv"><h2>Starred</h2><p class="sub">Your followed ${c.name} players and their projections for the next game.</p>${starHtml}</section></div>`;
   showDay(HDAY[L]||0,0);liveKick();
 }
@@ -2049,7 +2087,7 @@ function accFilter(g){
   return g.filter(({r})=>(ACC.src==='all'||(ACC.src==='live'?r[13]===1:r[13]===0))&&r[0]>=cut&&(ACC.stat==='all'||r[2]===ACC.stat)
     &&(ACC.ver==='all'||(ACC.ver==='fav'?r[9]&&r[10]:ACC.ver==='hist'?r[19]===1:accTier(r[8])===ACC.ver))&&(ACC.role==='all'||r[11]===1)&&(ACC.pos==='all'||r[16]===ACC.pos))}
 function addDays(d,n){const t=new Date(d+'T12:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)}
-function accChips(key,opts){return `<div class="grp" data-acc="${key}">${opts.map(([v,l])=>`<button class="chip" data-v="${esc(v)}" aria-pressed="${ACC[key]===v}">${esc(l)}</button>`).join('')}</div>`}
+function accChips(key,opts){return `<label class="fsel${ACC[key]!==opts[0][0]?' set':''}"><select data-accs="${key}">${opts.map(([v,l])=>`<option value="${esc(v)}"${ACC[key]===v?' selected':''}>${esc(l)}</option>`).join('')}</select></label>`}
 // favorable list, day by day
 function favLog(G){
   const today=etDate(new Date(Date.now()).toISOString()),cut=ACC.per==='7'?addDays(today,-7):ACC.per==='30'?addDays(today,-30):'0000';
@@ -2156,7 +2194,7 @@ function renderAccBody(){
     reveal(box);
   }
 }
-$('accView').addEventListener('click',e=>{const b=e.target.closest('[data-acc] .chip');if(!b)return;ACC[b.parentNode.dataset.acc]=b.dataset.v;try{localStorage.setItem('pgl-acc',JSON.stringify(ACC))}catch(_){}renderAccBody();for(const el of $('accBody').querySelectorAll('.rv'))el.classList.add('on')});
+$('accView').addEventListener('change',e=>{const b=e.target.closest('[data-accs]');if(!b)return;ACC[b.dataset.accs]=b.value;try{localStorage.setItem('pgl-acc',JSON.stringify(ACC))}catch(_){}renderAccBody();for(const el of $('accBody').querySelectorAll('.rv'))el.classList.add('on')});
 
 // ---------------- hit-rate board + consistency
 const LINES=()=>((saved.lines||(saved.lines={}))[L]||(saved.lines[L]={}));

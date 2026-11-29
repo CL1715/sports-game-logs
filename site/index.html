@@ -1680,6 +1680,11 @@ const KEYS={nba:{keys:()=>['PTS','REB','AST','PRA','3PM'],show:()=>['PTS','REB',
 const statName=k=>k==='FPTS'?'Fantasy':k;
 function injOf(p){const list=injFor(p.t);if(!list)return null;const k=norm(p.n);return list.find(i=>(L==='nba'&&String(i.id)===String(p.id))||i.k===k)||null}
 const isOut=i=>i&&/^out|reserve|doubt|suspend/i.test(i.s);
+// played in one of his team's last few games (NFL 2, NBA 4). Catches long-term injuries the ESPN injury feed has dropped, like a player on season-ending IR.
+const ACTC={};
+function isActive(p){const key=L+'|'+p.id;if(key in ACTC)return ACTC[key];const m=TGS&&TGS[p.t];if(!m)return true;const cs=curSeason();
+  const gs=Object.keys(m).map(Number).filter(g=>D.games[g][1]===cs).sort((a,b)=>a-b),n=L==='nfl'?2:4;if(gs.length<n)return ACTC[key]=true;
+  const recent=new Set(gs.slice(-n));return ACTC[key]=p.g.some(r=>recent.has(r[0])&&!isDNP(r))}
 
 // projection summary for any player (cached per league + player)
 // History spots: he's played this opponent 2+ times recently (NBA: last 365 days, NFL: last two years),
@@ -1817,7 +1822,7 @@ function renderHome(){
   const days={};for(const g of games){const d=fmtDay(g[0]);(days[d]||(days[d]=[])).push(g)}
   // favorable spots
   const playing=new Set();for(const g of games.filter(g=>Date.parse(g[0])<now+(L==='nba'?2:8)*864e5)){playing.add(g[1]);playing.add(g[2])}
-  const cands=D.players.filter(p=>playing.has(p.t)&&roleOf(p)>=(L==='nba'?20:6)&&!isOut(injOf(p)));
+  const cands=D.players.filter(p=>playing.has(p.t)&&roleOf(p)>=(L==='nba'?20:6)&&!isOut(injOf(p))&&isActive(p));
   const spots=cands.map(p=>[p,spotOf(p)]).filter(([,s])=>s&&s.best&&s.best.edge>0).sort((x,y)=>y[1].best.edge-x[1].best.edge).slice(0,12);
   const favHtml=spots.length?spots.map(([p,s],i)=>{const b=s.best,o=D.teams[s.nc.opp],mi=injOf(p),rs=reasons(p,s);
     const st_=s.stats[b.k],tip=T(`${b.sd[1]}: ${f1(b.pr.proj)} projected`,['Season average',f1(b.avg)],...b.pr.adj.map(a=>[a[0],a[1],a[2]]),['Recent form',pctS(st_.form),st_.form>=1?'up':'dn'],['Situational edge',`+${Math.round(b.edge*100)}%`,'up'],['Floor · upside',`${f1(b.pr.floor)} · ${f1(b.pr.up)}`]);
@@ -1930,7 +1935,7 @@ function renderGame(gi){
 }
 function renderBest(g){
   loadAdv(L).then(A=>{const box=$('bestBox');if(!box||VIEW!=='game')return;
-    const cands=D.players.filter(p=>(p.t===g[1]||p.t===g[2])&&roleOf(p)>=(L==='nba'?18:5)&&!isOut(injOf(p)));
+    const cands=D.players.filter(p=>(p.t===g[1]||p.t===g[2])&&roleOf(p)>=(L==='nba'?18:5)&&!isOut(injOf(p))&&isActive(p));
     const cs=cands.map(p=>caseOf(p,A)).filter(c=>c&&c.best.length&&c.s.nc.ng===g).sort((x,y)=>y.top-x.top).slice(0,6);
     box.innerHTML=`<h2>Best plays in this game</h2>
       ${cs.length?`<div class="drops">${cs.map(caseRow).join('')}</div>`:'<p class="quiet">No standout plays for this game yet.</p>'}<p class="fine">Hover or tap a player for the why. Only the lean is back-tested; history and type fit are context.</p>`;
@@ -1959,7 +1964,7 @@ function tape(a,h){
 // ---------------- projection export (used by the hourly snapshot job and the backtest)
 const MODEL_V='m5';
 window.__glModelVersion=MODEL_V;
-function resetCaches(){for(const k in SPOT)delete SPOT[k];for(const k in DEFC)delete DEFC[k];for(const k in PACEC)delete PACEC[k];buildTG();buildTGS()}
+function resetCaches(){for(const k in ACTC)delete ACTC[k];for(const k in SPOT)delete SPOT[k];for(const k in DEFC)delete DEFC[k];for(const k in PACEC)delete PACEC[k];buildTG();buildTGS()}
 function isStarter(p){
   if(L==='nba')return roleOf(p)>=20;
   if(p.p==='QB'){const qbs=D.players.filter(q=>q.t===p.t&&q.p==='QB');let top=null,best=-1;for(const q of qbs){const a=seasonRows(q).reduce((s,r)=>s+v(r,'ATT'),0);if(a>best){best=a;top=q}}return top===p&&best>0}
@@ -1990,7 +1995,7 @@ window.__glExport=async function(mode,lg){
       resetCaches();const now=realNow(),soon=now+30*3600e3,out=[];
       const upcoming=D.sched.filter(g=>{const t=Date.parse(g[0]);return t>now&&t<soon});
       const teams=new Map();for(const g of upcoming){teams.set(g[1],g);teams.set(g[2],g)}
-      const cands=D.players.filter(p=>teams.has(p.t)&&seasonRows(p).length>=3&&roleOf(p)>=minRole&&!isOut(injOf(p)));
+      const cands=D.players.filter(p=>teams.has(p.t)&&seasonRows(p).length>=3&&roleOf(p)>=minRole&&!isOut(injOf(p))&&isActive(p));
       // group by game date so each row carries its own game day
       const byDate={};for(const p of cands){const d=etDate(teams.get(p.t)[0]);(byDate[d]||(byDate[d]=[])).push(p)}
       for(const d in byDate)out.push(...exportRows(byDate[d],d,1));

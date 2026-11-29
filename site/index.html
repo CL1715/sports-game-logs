@@ -504,7 +504,7 @@ td.tc{font-weight:700}
 .lbox td{padding:4px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}.lbox td:first-child,.lbox th:first-child{text-align:left;max-width:130px;overflow:hidden;text-overflow:ellipsis}.lbox td:first-child a{text-decoration:none}
 .lbox.nfl td{white-space:normal}.lbox small{color:var(--mut)}
 .bn{display:inline-block;min-width:18px;padding:1px 4px;border-radius:5px;cursor:help;font-weight:700;text-align:center}.bn:hover{outline:1.5px solid var(--mut)}
-.bn.ov{background:color-mix(in oklab,var(--good) 18%,transparent);color:var(--good)}.bn.un{background:color-mix(in oklab,var(--bad) 15%,transparent);color:var(--bad)}.bn.push{background:var(--soft)}.bn.unl{background:color-mix(in oklab,var(--bad) 8%,transparent);color:color-mix(in oklab,var(--bad) 75%,var(--ink))}.bn.noline{outline:1px dashed currentColor;outline-offset:-1px}
+.bn.ov{background:color-mix(in oklab,var(--good) 18%,transparent);color:var(--good)}.bn.un{background:color-mix(in oklab,var(--bad) 15%,transparent);color:var(--bad)}.bn.push{background:var(--soft)}.bn.unl{background:color-mix(in oklab,var(--bad) 8%,transparent);color:color-mix(in oklab,var(--bad) 75%,var(--ink))}
 .whys{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;margin-top:8px}
 .why{border:1px solid var(--line);border-left:4px solid var(--good);border-radius:12px;padding:12px 14px}.why.u{border-left-color:var(--bad)}
 .why .wh{display:flex;align-items:baseline;gap:8px}.why .wh a{text-decoration:none}.why .wv{margin-left:auto}.why .wv b{font:800 24px/1 "Barlow Condensed",sans-serif}
@@ -1310,13 +1310,13 @@ async function paintGame(){
     // finished and already in our box scores
     const h=await loadHist(L);if(VIEW!=='game'||CURG!==g)return;const gb=gbFromData(pi),ctx={hm:hmapOf(h),lines:h.lines||{}};const sa=gb.teams[g[2]],sh=gb.teams[g[1]];
     el.innerHTML=sa&&sh?`<div class="lvs"><span class="lvt">${esc(D.teams[g[2]].a)} <b>${sa.score}</b></span><span class="lvb fin">Final</span><span class="lvt"><b>${sh.score}</b> ${esc(D.teams[g[1]].a)}</span></div>`:'';
-    gb.a=g[2];gb.h=g[1];box.hidden=false;if($('bestBox'))$('bestBox').hidden=true;box.innerHTML=`<h2>Box score<small class="lvu">green = over, red = under the sportsbook line (dotted = vs our projection, no line saved) · hover a number for why</small></h2><div class="lbgrid">${[g[2],g[1]].filter(t=>gb.teams[t]).map(t=>boxTable({t},gb,ctx)).join('')}</div>`;
+    gb.a=g[2];gb.h=g[1];box.hidden=false;if($('bestBox'))$('bestBox').hidden=true;box.innerHTML=`<h2>Box score<small class="lvu">green = over, red = under the sportsbook line (or our projection when there's no line) · hover a number for why</small></h2><div class="lbgrid">${[g[2],g[1]].filter(t=>gb.teams[t]).map(t=>boxTable({t},gb,ctx)).join('')}</div>`;
     if(wb){const cards=whyCards(gb,ctx);wb.hidden=!cards;wb.innerHTML=`<h2>Top players: beat the projection or not</h2><div class="drops">${cards}</div><p class="fine">Hover or tap a player for why.</p>`;reveal(wb)}
     return}
   el.innerHTML=`<div class="lvs"><span class="lvt">${esc(D.teams[e.a].a)} <b>${e.as}</b></span>${liveBadge(e)}<span class="lvt"><b>${e.hs}</b> ${esc(D.teams[e.h].a)}</span></div>`;
   try{const [b,h]=await Promise.all([liveBox(e.id),loadHist(L)]);if(VIEW!=='game'||CURG!==g)return;const gb=gbFromEspn(b,e),ctx={hm:hmapOf(h),lines:h.lines||{}};
     box.hidden=false;
-    box.innerHTML=`<h2>${e.state==='in'?'Live box score':'Box score'}<small class="lvu">${e.state==='in'?'updates every 20 seconds · ':''}green = over, red = under the sportsbook line (dotted = vs our projection, no line saved) · hover a number for why</small></h2>${b.teams.length?`<div class="lbgrid">${[e.a,e.h].map(t=>b.teams.find(x=>x.t===t)).filter(Boolean).map(t=>boxTable(t,gb,ctx)).join('')}</div>`:'<p class="quiet">Box score not posted yet.</p>'}`;
+    box.innerHTML=`<h2>${e.state==='in'?'Live box score':'Box score'}<small class="lvu">${e.state==='in'?'updates every 20 seconds · ':''}green = over, red = under the sportsbook line (or our projection when there's no line) · hover a number for why</small></h2>${b.teams.length?`<div class="lbgrid">${[e.a,e.h].map(t=>b.teams.find(x=>x.t===t)).filter(Boolean).map(t=>boxTable(t,gb,ctx)).join('')}</div>`:'<p class="quiet">Box score not posted yet.</p>'}`;
     if(e.state==='post'&&$('bestBox'))$('bestBox').hidden=true;
     if(wb){if(e.state==='post'){const cards=whyCards(gb,ctx);wb.hidden=!cards;wb.innerHTML=`<h2>Top players: beat the projection or not</h2><div class="drops">${cards}</div><p class="fine">Hover or tap a player for why.</p>`;reveal(wb)}else wb.hidden=true}}
   catch(err){box.hidden=false;box.innerHTML=`<h2>Box score</h2><p class="quiet">Couldn't load the live box score (${esc(err.message)}).</p>`}

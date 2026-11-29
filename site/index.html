@@ -1248,8 +1248,9 @@ function parseBox(id,js){
         else if(cn==='receiving')Object.assign(o.s,{REC:num(g('REC')),RECYD:num(g('YDS')),RECTD:num(g('TD')),TGT:num(g('TGTS'))})}}
     if(L==='nfl')for(const o of Object.values(pl)){const x=o.s,z=k=>x[k]||0;x['R+R YDS']=z('RYD')+z('RECYD');x.FPTS=.04*z('PYD')+4*z('PTD')-2*z('INT')+.1*(z('RYD')+z('RECYD'))+6*(z('RTD')+z('RECTD'))+z('REC')}
     teams.push({t:ti,pl:Object.values(pl)})}
-  const st=(((js.header||{}).competitions||[])[0]||{}).status||{},done=!!((st.type||{}).completed);
-  return LV.box[id]={ts:Date.now(),teams,done};
+  const hc=(((js.header||{}).competitions||[])[0]||{}),st=hc.status||{},done=!!((st.type||{}).completed),ls={};
+  for(const c of hc.competitors||[]){const t=espnTeam(c.team);if(t!=null)ls[t]=(c.linescores||[]).map(x=>+(x.displayValue!=null?x.displayValue:x.value)||0)}
+  return LV.box[id]={ts:Date.now(),teams,done,ls};
 }
 // match an ESPN athlete to one of our players: NBA ids are ESPN ids; NFL goes by name within the team
 function ourPlayer(o,t){if(L==='nba'){const p=D.players.find(q=>String(q.id)===o.id);if(p)return p}const k=norm(o.n);return D.players.find(q=>q.t===t&&norm(q.n)===k)||D.players.find(q=>norm(q.n)===k)||null}
@@ -1346,11 +1347,32 @@ document.addEventListener('click',e=>{const d=e.target.closest('.drop .dsum');if
 // ---------------- why a number came out the way it did (live or final)
 const rowFrom=s=>{const r=[0,0,0,0,0,0,0];for(const c of D.cols)r.push(+(s[c]||0));return r};
 function gbFromEspn(b,e){const teams={};for(const t of [e.a,e.h]){const tb=b.teams.find(x=>x.t===t);teams[t]={score:t===e.h?e.hs:e.as,pl:tb?tb.pl.map(o=>({p:ourPlayer(o,t),s:o.s,dnp:o.dnp,n:o.n,starter:o.starter,raw:o.raw})):[]}}
-  return {date:etDate(e.date),state:e.state,a:e.a,h:e.h,teams}}
+  return {date:etDate(e.date),state:e.state,detail:e.detail,a:e.a,h:e.h,teams,ls:b.ls||{}}}
 function gbFromData(gi){const teams={};for(const p of D.players)for(const r of p.g){if(r[0]!==gi)continue;const t=r[1];const T_=teams[t]||(teams[t]={score:r[5],pl:[]});
   const s={};if(r.length>7)D.cols.forEach((c,i)=>s[c]=r[7+i]);T_.pl.push({p,s,dnp:r.length<=7,n:p.n})}
   const ts=Object.keys(teams).map(Number),g=D.games[gi];return {date:g[0],state:'post',a:ts[0],h:ts[1],teams}}
 function sdFor(p,k){return withP(p,()=>posCfg().stats.find(x=>x[0]===k))||statDefFor(L,k,p.p)}
+// the shape of the game from one team's side: who led, when it turned, how it ended
+function gameStory(gb,t){
+  const o=+Object.keys(gb.teams).find(x=>+x!==t),me=D.teams[t].a,them=D.teams[o]?D.teams[o].a:'',sc=gb.teams[t].score,so=gb.teams[o]?gb.teams[o].score:0,live=gb.state==='in';
+  const a=gb.ls&&gb.ls[t],b=gb.ls&&gb.ls[o];
+  if(!a||!b||a.length<2||a.length!==b.length){if(live)return `Live (${gb.detail||''}): ${me} ${sc}-${so}.`;return `${me} ${sc>so?'won':sc<so?'lost':'tied'} ${sc}-${so}.`}
+  const cum=[];let x=0;for(let i=0;i<a.length;i++){x+=a[i]-b[i];cum.push(x)}
+  const half=cum[Math.min(1,cum.length-1)],fin=cum[cum.length-1],per=L==='nba'||L==='nfl'?['1st','2nd','3rd','4th']:[];
+  const qd=a.map((v,i)=>v-b[i]),bi=qd.reduce((m,v,i)=>Math.abs(v)>Math.abs(qd[m])?i:m,0),qn=i=>i<4?`${per[i]} quarter`:`overtime`;
+  const lead=v=>v>0?`up ${v}`:v<0?`down ${-v}`:'tied',ot=a.length>4?' in overtime':'';
+  if(live){const n=a.length;return `Live (${gb.detail||''}): ${me} ${lead(fin)}${n>=2?`; ${lead(half)} at the half`:''}${Math.abs(qd[bi])>=6?`, biggest swing in the ${qn(bi)} (${a[bi]}-${b[bi]})`:''}.`}
+  const w=fin>0;let s_;
+  if(Math.sign(half)!==Math.sign(fin)&&half!==0)s_=`${w?`${me} came back`:`${me} let it slip`}: ${lead(half)} at the half, ${w?'won':'lost'} ${sc}-${so}${ot}.`;
+  else if(Math.abs(fin)>=15)s_=`${w?`${me} controlled it`:`${me} was never in it`}: ${lead(half)} at the half, ${w?'won':'lost'} by ${Math.abs(fin)}${ot}, so the 4th quarter was likely garbage time.`;
+  else if(Math.abs(fin)<=5)s_=`A tight one: ${lead(half)} at the half, ${w?'won':'lost'} ${sc}-${so}${ot}.`;
+  else s_=`${me} ${w?'won':'lost'} ${sc}-${so}${ot}, ${lead(half)} at the half.`;
+  if(Math.abs(qd[bi])>=8)s_+=` The ${qn(bi)} swung it (${a[bi]}-${b[bi]}${qd[bi]>0?` ${me}`:` ${them}`}).`;
+  return s_;
+}
+// where his number ranks on his team tonight
+function teamRole(p,k,fn,gb){const tm=gb.teams[p.t].pl.filter(x=>!x.dnp&&x.p).map(x=>({p:x.p,v:fn(rowFrom(x.s))}));const tot=tm.reduce((a,x)=>a+x.v,0),me=tm.find(x=>x.p===p);if(!me||!tot||['PYD','PTD'].includes(k))return null;
+  const rk=tm.filter(x=>x.v>me.v).length+1,lab=statName(k).toLowerCase();return `${fv(me.v)} of ${D.teams[p.t].a}'s ${fv(tot)} ${lab} (${Math.round(me.v/tot*100)}%), ${rk===1?'the most on the team':`${ord(rk)} on the team`}.`}
 const VOL={QB:['ATT','pass attempts','attempt'],RB:['CAR+TGT','carries + targets','touch'],WR:['TGT','targets','target'],TE:['TGT','targets','target']};
 function explain(p,k,ref,gb){
   const sd=sdFor(p,k);if(!sd||!gb||!gb.teams[p.t])return null;const me=gb.teams[p.t].pl.find(x=>x.p===p);if(!me||me.dnp)return null;
@@ -1358,7 +1380,8 @@ function explain(p,k,ref,gb){
   const prior=played(p.g).filter(r=>D.games[r[0]][0]<gb.date),l10=prior.slice(-10),l5=prior.slice(-5),cs=prior.length?D.games[prior[prior.length-1][0]][1]:curSeason(),cur=prior.filter(r=>D.games[r[0]][1]===cs);
   const avg=cur.length?mean(cur.map(fn)):null;if(ref==null)ref=avg;if(!(ref>0))return null;
   const mg=gb.teams[p.t].score-(gb.teams[oppT]?gb.teams[oppT].score:0),o=D.teams[oppT],lines=[],eff=[];
-  const pv=k=>s[k]||0;
+  const pv=k=>s[k]||0,team=x=>gb.teams[p.t].pl.reduce((t,q)=>t+(q.dnp?0:(q.s[x]||0)),0),oteam=x=>gb.teams[oppT]?gb.teams[oppT].pl.reduce((t,q)=>t+(q.dnp?0:(q.s[x]||0)),0):0;
+  lines.push(gameStory(gb,p.t));const role=teamRole(p,k,fn,gb);if(role)lines.push(role);
   if(L==='nba'){const m0=mean(l10.map(r=>v(r,'MIN'))),mn=pv('MIN'),rate=ref/(m0||1),mE=(mn-m0)*rate;
     let why='';if(!live){if(Math.abs(mg)>=18&&mn<m0-3)why=`; ${mg>0?'won':'lost'} by ${Math.abs(mg)}, so starters sat late`;else if(pv('PF')>=5)why=`; foul trouble (${pv('PF')} fouls)`;else if(Math.abs(mg)<=6&&mn>m0+2)why='; a close game kept him on the floor'}
     lines.push(`Minutes: ${mn} ${live?'so far':''} vs ${f1(m0)} usual${why}.`);
@@ -1366,11 +1389,17 @@ function explain(p,k,ref,gb){
     if(['PTS','PRA','3PM','P+R','P+A'].includes(k)){const fga0=mean(l10.map(r=>v(r,'FGA'))),fgm0=l10.reduce((x,r)=>x+v(r,'FGM'),0),fa0=l10.reduce((x,r)=>x+v(r,'FGA'),0),pct=pv('FGA')?Math.round(pv('FGM')/pv('FGA')*100):0,pct0=fa0?Math.round(fgm0/fa0*100):0;
       lines.push(`Shooting: ${pv('FGM')}-${pv('FGA')} (${pct}%) vs ${f1(fga0)} shots at ${pct0}% usually.`);
       if(k==='3PM'||pv('3PA')){const a0=mean(l10.map(r=>v(r,'3PA'))),m3=l10.reduce((x,r)=>x+v(r,'3PM'),0),a3=l10.reduce((x,r)=>x+v(r,'3PA'),0);lines.push(`Threes: ${pv('3PM')}-${pv('3PA')} vs ${f1(a0)} attempts at ${a3?Math.round(m3/a3*100):0}% usually.`)}
-      if(pv('FTA'))lines.push(`Free throws: ${pv('FTM')}-${pv('FTA')}.`)}
-    if(k==='REB'&&pv('OREB'))lines.push(`${pv('OREB')} offensive rebounds.`)}
+      if(pv('FTA'))lines.push(`Free throws: ${pv('FTM')}-${pv('FTA')}.`);
+      if(k==='PTS'&&pv('PTS')){const t3=3*pv('3PM'),ft=pv('FTM'),two=pv('PTS')-t3-ft;lines.push(`Where the points came from: ${two} on twos, ${t3} on threes, ${ft} at the line. He took ${Math.round(pv('FGA')/Math.max(1,team('FGA'))*100)}% of the team's shots.`)}}
+    if(k==='REB'){const tr=team('REB'),orr=oteam('REB');lines.push(`${pv('OREB')} offensive, ${pv('REB')-pv('OREB')} defensive. ${D.teams[p.t].a} ${tr>orr?'won':'lost'} the glass ${tr}-${orr}${oteam('FGA')?`; the ${nick(o)} missed ${oteam('FGA')-oteam('FGM')} shots`:''}.`)}
+    if(k==='AST'){const fgm=team('FGM'),ta=team('AST');lines.push(`${D.teams[p.t].a} assisted ${ta} of ${fgm} baskets; he set up ${fgm?Math.round(pv('AST')/fgm*100):0}% of them${pv('TO')?`, with ${pv('TO')} turnover${pv('TO')>1?'s':''}`:''}.`)}
+    if(pv('PF')>=4&&!live)lines.push(`${pv('PF')} fouls.`)}
   else{const vk=VOL[p.p]||VOL.WR,vol=r=>vk[0]==='CAR+TGT'?v(r,'CAR')+v(r,'TGT'):v(r,vk[0]),vt=vk[0]==='CAR+TGT'?pv('CAR')+pv('TGT'):pv(vk[0]),v0=mean(l5.map(vol)),ypo=ref/(v0||1),vE=(vt-v0)*ypo;
     lines.push(`Volume: ${vt} ${vk[1]} ${live?'so far':''} vs ${f1(v0)} usual.`);
     if(vt)lines.push(`Efficiency: ${f1(a/vt)} per ${vk[2]} vs about ${f1(ypo)} expected.`);
+    if(p.p==='QB'&&pv('ATT'))lines.push(`${pv('CMP')}/${pv('ATT')} (${Math.round(pv('CMP')/pv('ATT')*100)}%), ${f1(pv('PYD')/pv('ATT'))} yards per attempt, ${pv('PTD')} TD, ${pv('INT')} INT${pv('CAR')?`; ${pv('CAR')} runs for ${pv('RYD')}`:''}.`);
+    if(['WR','TE'].includes(p.p)&&pv('TGT')){const tt=team('TGT');lines.push(`Caught ${pv('REC')} of ${pv('TGT')} targets (${tt?Math.round(pv('TGT')/tt*100):0}% of the team's)${pv('REC')?`, ${f1(pv('RECYD')/pv('REC'))} yards a catch`:''}.`)}
+    if(p.p==='RB'&&(pv('CAR')||pv('TGT'))){const tc=team('CAR');lines.push(`${pv('CAR')} carries (${tc?Math.round(pv('CAR')/tc*100):0}% of the team's) at ${pv('CAR')?f1(pv('RYD')/pv('CAR')):0} a carry${pv('TGT')?`, plus ${pv('REC')} catches on ${pv('TGT')} targets for ${pv('RECYD')}`:''}.`)}
     const td=pv('PTD')+pv('RTD')+pv('RECTD');if(td&&['FPTS','PTD'].includes(k))lines.push(`${td} touchdown${td>1?'s':''}.`);
     if(!live){eff.push(['Volume',vE]);eff.push(['Efficiency',a-ref-vE]);
       const tAtt=gb.teams[p.t].pl.reduce((x,q)=>x+(q.s.ATT||0),0),tCar=gb.teams[p.t].pl.reduce((x,q)=>x+(q.s.CAR||0),0),gs=Object.keys(TGS[p.t]||{}).map(Number).filter(g=>D.games[g][0]<gb.date).sort((x,y)=>x-y).slice(-8).map(g=>TGS[p.t][g]),att0=gs.length?mean(gs.map(x=>x.f[C.ATT-7])):null;

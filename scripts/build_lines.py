@@ -1,4 +1,4 @@
-"""Save pre-game player prop lines from PrizePicks and Kalshi so the Accuracy page can grade picks against them.
+"""Save pre-game PrizePicks player prop lines so the Accuracy page can grade picks against them.
 
 The lines are only used for grading. The model and the projections never read them.
 
@@ -169,9 +169,10 @@ def main():
             saved = {"rows": {}}
         if saved.get("v") != 2:  # v1 mixed in combo and head-to-head Kalshi markets
             saved = {"v": 2, "rows": {}}
-        rows = saved["rows"]
+        rows = {k: v for k, v in saved["rows"].items() if v[3] == "pp"}
+        saved["rows"] = rows
         d, by_name, abbr, start = load_base(lg)
-        for src, fn in (("pp", prizepicks), ("ks", kalshi)):
+        for src, fn in (("pp", prizepicks),):  # PrizePicks only (Kalshi dropped to keep it simple)
             try:
                 got = fn(lg, by_name, abbr)
             except Exception as e:  # noqa: BLE001

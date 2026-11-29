@@ -1263,7 +1263,7 @@ function hmapOf(h){if(h._m)return h._m;const m=new Map();for(const r of h.rows){
 // one stat number in the box score: coloured against the sportsbook line, with a popup explaining it
 function bn(o,k,gb,ctx,txt){
   const p=o.p,a=o.s[k];if(a==null)return '';const show=txt!=null?txt:fv(a);if(!p)return esc(show);
-  const hr=ctx.hm&&ctx.hm.get(`${gb.date}|${p.id}|${k}`),ln=ctx.lines,pp=ln&&ln[`${gb.date}|${p.id}|${k}|pp`],ks=ln&&ln[`${gb.date}|${p.id}|${k}|ks`],line=pp?pp[4]:ks?ks[4]:null;
+  const hr=ctx.hm&&ctx.hm.get(`${gb.date}|${p.id}|${k}`),ln=ctx.lines,pp=ln&&ln[`${gb.date}|${p.id}|${k}|pp`],line=pp?pp[4]:null;
   let proj=hr?hr[4]:null,lean=hr&&hr[18]!=null?hr[18]:null;
   // no saved pre-game projection: use the live one if this is his current game
   if(proj==null){const sp=spotOf(p),x=sp&&sp.stats[k];if(x&&etDate(sp.nc.ng[0])===gb.date){proj=x.pr.proj;lean=x.pr.lean}}
@@ -1274,12 +1274,11 @@ function bn(o,k,gb,ctx,txt){
   const live=gb.state==='in',cls=(a>ref?'ov':a<ref?(live?'unl':'un'):'push')+(line==null?' noline':'');
   const tip=T(`${p.n}: ${fv(a)} ${statName(k)}${live?' so far':''}`,
     pp?['PrizePicks line',`${pp[4]}${!live||a>pp[4]?` · ${a>pp[4]?'over':a<pp[4]?'under':'push'}`:` · needs ${f1(pp[4]-a+.5)}`}`,a>pp[4]?'up':live?'':'dn']:null,
-    ks?['Kalshi line',`${f1(ks[4])}${!live||a>ks[4]?` · ${a>ks[4]?'over':'under'}`:''}`,a>ks[4]?'up':live?'':'dn']:null,
     proj!=null?['Our projection',`${f1(proj)} · ${a>=proj?'+':''}${f1(a-proj)}`,a>=proj?'up':live?'':'dn']:null,
     lean!=null?['Our lean',f1(lean)]:null,
     ex&&ex.avg!=null?['Season average',`${f1(ex.avg)} · ${a>=ex.avg?'+':''}${f1(a-ex.avg)}`]:null,
     ex&&ex.main?'~'+ex.main:null,...(ex?ex.lines.map(l=>'~'+l):[]),
-    `~Colour: ${a>ref?'over':a<ref?(live?'under so far':'under'):'even with'} ${refLbl}${line==null?' (no sportsbook line was saved for this one)':''}.`);
+    `~Colour: ${a>ref?'over':a<ref?(live?'under so far':'under'):'even with'} ${refLbl}${line==null?' (no PrizePicks line was saved for this one)':''}.`);
   return `<span class="bn ${cls}" tabindex="0" data-tip="${esc(tip)}">${esc(show)}</span>`;
 }
 function boxTable(tb,gb,ctx){
@@ -1295,7 +1294,7 @@ function whyCards(gb,ctx){
   // the main players in the game (most minutes / fantasy points), each with the stat that moved most against our projection
   const ps=[gb.a,gb.h].flatMap(t=>gb.teams[t]?gb.teams[t].pl.filter(o=>o.p&&!o.dnp).map(o=>o.p):[]).sort((x,y)=>roleOf(y)-roleOf(x)).slice(0,10);
   for(const p of ps){let best=null;
-    for(const k of K.show(p)){const hr=ctx.hm.get(`${gb.date}|${p.id}|${k}`);if(!hr||hr[4]<(K.min[k]||0)*.6)continue;const ln=ctx.lines[`${gb.date}|${p.id}|${k}|pp`]||ctx.lines[`${gb.date}|${p.id}|${k}|ks`];
+    for(const k of K.show(p)){const hr=ctx.hm.get(`${gb.date}|${p.id}|${k}`);if(!hr||hr[4]<(K.min[k]||0)*.6)continue;const ln=ctx.lines[`${gb.date}|${p.id}|${k}|pp`];
       const ex=explain(p,k,hr[4],gb);if(!ex)continue;const sc=Math.abs(ex.a-hr[4])/Math.max(hr[4],1);if(!best||sc>best.sc)best={p,k,ex,ln:ln?ln[4]:null,proj:hr[4],sc,role:roleOf(p)}}
     if(best)out.push(best)}
   out.sort((a,b)=>b.role-a.role);
@@ -1310,13 +1309,13 @@ async function paintGame(){
     // finished and already in our box scores
     const h=await loadHist(L);if(VIEW!=='game'||CURG!==g)return;const gb=gbFromData(pi),ctx={hm:hmapOf(h),lines:h.lines||{}};const sa=gb.teams[g[2]],sh=gb.teams[g[1]];
     el.innerHTML=sa&&sh?`<div class="lvs"><span class="lvt">${esc(D.teams[g[2]].a)} <b>${sa.score}</b></span><span class="lvb fin">Final</span><span class="lvt"><b>${sh.score}</b> ${esc(D.teams[g[1]].a)}</span></div>`:'';
-    gb.a=g[2];gb.h=g[1];box.hidden=false;if($('bestBox'))$('bestBox').hidden=true;box.innerHTML=`<h2>Box score<small class="lvu">green = over, red = under the sportsbook line (or our projection when there's no line) · hover a number for why</small></h2><div class="lbgrid">${[g[2],g[1]].filter(t=>gb.teams[t]).map(t=>boxTable({t},gb,ctx)).join('')}</div>`;
+    gb.a=g[2];gb.h=g[1];box.hidden=false;if($('bestBox'))$('bestBox').hidden=true;box.innerHTML=`<h2>Box score<small class="lvu">green = over, red = under the PrizePicks line (or our projection when there's no line) · hover a number for why</small></h2><div class="lbgrid">${[g[2],g[1]].filter(t=>gb.teams[t]).map(t=>boxTable({t},gb,ctx)).join('')}</div>`;
     if(wb){const cards=whyCards(gb,ctx);wb.hidden=!cards;wb.innerHTML=`<h2>Top players: beat the projection or not</h2><div class="drops">${cards}</div><p class="fine">Hover or tap a player for why.</p>`;reveal(wb)}
     return}
   el.innerHTML=`<div class="lvs"><span class="lvt">${esc(D.teams[e.a].a)} <b>${e.as}</b></span>${liveBadge(e)}<span class="lvt"><b>${e.hs}</b> ${esc(D.teams[e.h].a)}</span></div>`;
   try{const [b,h]=await Promise.all([liveBox(e.id),loadHist(L)]);if(VIEW!=='game'||CURG!==g)return;const gb=gbFromEspn(b,e),ctx={hm:hmapOf(h),lines:h.lines||{}};
     box.hidden=false;
-    box.innerHTML=`<h2>${e.state==='in'?'Live box score':'Box score'}<small class="lvu">${e.state==='in'?'updates every 20 seconds · ':''}green = over, red = under the sportsbook line (or our projection when there's no line) · hover a number for why</small></h2>${b.teams.length?`<div class="lbgrid">${[e.a,e.h].map(t=>b.teams.find(x=>x.t===t)).filter(Boolean).map(t=>boxTable(t,gb,ctx)).join('')}</div>`:'<p class="quiet">Box score not posted yet.</p>'}`;
+    box.innerHTML=`<h2>${e.state==='in'?'Live box score':'Box score'}<small class="lvu">${e.state==='in'?'updates every 20 seconds · ':''}green = over, red = under the PrizePicks line (or our projection when there's no line) · hover a number for why</small></h2>${b.teams.length?`<div class="lbgrid">${[e.a,e.h].map(t=>b.teams.find(x=>x.t===t)).filter(Boolean).map(t=>boxTable(t,gb,ctx)).join('')}</div>`:'<p class="quiet">Box score not posted yet.</p>'}`;
     if(e.state==='post'&&$('bestBox'))$('bestBox').hidden=true;
     if(wb){if(e.state==='post'){const cards=whyCards(gb,ctx);wb.hidden=!cards;wb.innerHTML=`<h2>Top players: beat the projection or not</h2><div class="drops">${cards}</div><p class="fine">Hover or tap a player for why.</p>`;reveal(wb)}else wb.hidden=true}}
   catch(err){box.hidden=false;box.innerHTML=`<h2>Box score</h2><p class="quiet">Couldn't load the live box score (${esc(err.message)}).</p>`}
@@ -2035,24 +2034,18 @@ function renderAcc(){
 function lineSec(rows,h){
   const L_=h.lines||{},keys=Object.keys(L_);
   const since=keys.length?keys.map(k=>L_[k][0]).sort()[0]:null;
-  const head=`<section class="blk rv"><h2>Against real lines</h2><p class="sub">Each hour before a game the site saves that player's PrizePicks line and Kalshi price ladder. They're only used here, to grade picks after the game; the projections never see them. Each pick takes the side the lean points to (over if the lean is above the line). PrizePicks needs roughly 54–58% per pick to break even depending on the entry type. Kalshi shows the actual return per $1 at the prices on file.${since?` Collecting since ${esc(fmtDay(since+'T12:00:00'))}.`:''}</p>`;
+  const head=`<section class="blk rv"><h2>Against PrizePicks lines</h2><p class="sub">Each hour before a game the site saves that player's PrizePicks line. They're only used here, to grade picks after the game; the projections never see them. Each pick takes the side the lean points to (over if the lean is above the line). PrizePicks needs roughly 54–58% per pick to break even depending on the entry type.${since?` Collecting since ${esc(fmtDay(since+'T12:00:00'))}.`:''}</p>`;
   const live=rows.filter(x=>x.r[13]===1);
-  const pp=[],ks=[];
-  for(const x of live){const a=L_[`${x.r[0]}|${x.r[1]}|${x.r[2]}|pp`],b=L_[`${x.r[0]}|${x.r[1]}|${x.r[2]}|ks`];if(a)pp.push({...x,line:a[4]});if(b&&b[5])ks.push({...x,lad:b[5]})}
-  if(!pp.length&&!ks.length)return head+`<p class="quiet">${keys.length?`${keys.length} lines saved so far. Results show up here once those games finish.`:'No lines saved yet. Collection runs with the hourly update.'}</p></section>`;
+  const pp=[];
+  for(const x of live){const a=L_[`${x.r[0]}|${x.r[1]}|${x.r[2]}|pp`];if(a)pp.push({...x,line:a[4]})}
+  if(!pp.length)return head+`<p class="quiet">${keys.length?`${keys.length} lines saved so far. Results show up here once those games finish.`:'No lines saved yet. Collection runs with the hourly update.'}</p></section>`;
   const side=(x,v)=>v>x.line?1:v<x.line?-1:0;
   const res=(xs,pick)=>{let w=0,l=0,pu=0;for(const x of xs){const sd=pick(x);if(!sd)continue;if(x.a===x.line)pu++;else if((x.a>x.line?1:-1)===sd)w++;else l++}return {w,l,pu,n:w+l}};
   const lean=x=>x.r[18]!=null?side(x,x.r[18]):0,std=x=>side(x,x.r[4]);
   const G_=[['Lean, every pick',pp,lean],['Standard, every pick',pp,std],['Lean 5%+ away from the line',pp.filter(x=>x.r[18]!=null&&Math.abs(x.r[18]/x.line-1)>=.05),lean],['Lean and standard agree',pp.filter(x=>lean(x)&&lean(x)===std(x)),lean],
     ['Favorable list (lean side)',pp.filter(x=>x.r[9]&&x.r[10]),lean],['History spots (over)',pp.filter(x=>x.r[19]===1),()=>1]];
   const row=([l,xs,f])=>{const r=res(xs,f),wp=r.n?r.w/r.n:null;return `<tr><td>${esc(l)}</td><td>${r.n}</td><td>${r.w}–${r.l}${r.pu?` <small class="mutd">${r.pu} push</small>`:''}</td><td class="${wp==null?'':wp>=.55?'up':wp<.5?'dn':''}"><b>${wp==null?'–':Math.round(wp*100)+'%'}</b></td></tr>`};
-  // Kalshi: the rung closest to a coin flip, buy the side the lean points to at the ask
-  const kres=(xs,pick)=>{let cost=0,pnl=0,n=0,w=0;for(const x of xs){const mids=x.lad.filter(z=>z[2]>0&&z[2]<1&&z[1]>0);if(!mids.length)continue;const z=mids.reduce((a,b)=>Math.abs((b[1]+b[2])/2-.5)<Math.abs((a[1]+a[2])/2-.5)?b:a);
-    const v=pick(x);if(v==null||v===z[0])continue;const yes=v>z[0],price=yes?z[2]:1-z[1],won=yes?x.a>z[0]:x.a<z[0];cost+=price;pnl+=won?1-price:-price;n++;if(won)w++}return {n,w,roi:cost?pnl/cost:null}};
-  const K_=[['Lean',ks,x=>x.r[18]],['Standard',ks,x=>x.r[4]],['Favorable list',ks.filter(x=>x.r[9]&&x.r[10]),x=>x.r[18]],['History spots',ks.filter(x=>x.r[19]===1),x=>Infinity]];
-  const krow=([l,xs,f])=>{const r=kres(xs,f);return `<tr><td>${esc(l)}</td><td>${r.n}</td><td>${r.n?Math.round(r.w/r.n*100)+'%':'–'}</td><td class="${r.roi==null?'':r.roi>0?'up':'dn'}"><b>${r.roi==null?'–':(r.roi>=0?'+':'')+Math.round(r.roi*100)+'%'}</b></td></tr>`};
-  return head+`<div class="acc2"><div><h3>PrizePicks</h3>${pp.length?`<div class="scroll"><table class="sp"><thead><tr><th>Picks</th><th>Graded</th><th>Record</th><th>Win %</th></tr></thead><tbody>${G_.map(row).join('')}</tbody></table></div>`:'<p class="quiet">None graded yet.</p>'}</div>
-    <div><h3>Kalshi</h3>${ks.length?`<div class="scroll"><table class="sp"><thead><tr><th>Picks</th><th>Graded</th><th>Win %</th><th>Return</th></tr></thead><tbody>${K_.map(krow).join('')}</tbody></table></div><p class="fine">Return is profit per dollar risked, buying at the saved ask price on the rung closest to 50%.</p>`:'<p class="quiet">None graded yet.</p>'}</div></div></section>`;
+  return head+`${G_.map(row).length?`<div class="scroll"><table class="sp"><thead><tr><th>Picks</th><th>Graded</th><th>Record</th><th>Win %</th></tr></thead><tbody>${G_.map(row).join('')}</tbody></table></div>`:''}</section>`;
 }
 function leanSec(rows){
   const xs=rows.filter(x=>x.r[18]!=null&&x.r[4]>0);

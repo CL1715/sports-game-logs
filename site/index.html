@@ -1051,7 +1051,7 @@ function renderSplits(){
 
 // model v2 settings, tuned on this season's back-test (see the Accuracy page)
 // v3: NBA adds per-minute x projected minutes (mw) and a light teammates-out shift (ab); NFL adds teammates-out and a backup-QB penalty (qb). Pace (dp) tested and left off.
-const GPL={nba:{wr:.3,ws:.6,wl:.25,dm:.25,dl:0,dr:0,dor:0,med:0,mw:.5,ab:.1,dp:0,qb:1,ml:.2,tfg:-.3,l3:0},nfl:{wr:.3,ws:.6,wl:.1,dm:.25,dl:.25,dr:.25,dor:.25,med:.5,mw:0,ab:.1,dp:0,qb:.7,ml:0,tfg:0,l3:0}};
+const GPL={nba:{wr:.3,ws:.6,wl:.25,dm:.25,dl:0,dr:0,dor:0,med:0,mw:.5,ab:.1,dp:0,qb:1,ml:.2,tfg:-.3,l3:0,qbfix:0},nfl:{wr:.3,ws:.6,wl:.1,dm:.25,dl:.25,dr:.25,dor:.25,med:.5,mw:0,ab:.1,dp:0,qb:.7,ml:0,tfg:0,l3:0,qbfix:0}};
 // ---- v3 pieces: who is missing tonight, team pace
 let BT_PLAYED=null;const PACEC={};
 function recentlyActive(q,t){const gs=teamGames(t,[curSeason()]).slice(-5).map(x=>x.g);if(gs.length<3)return false;const s=new Set(q.g.filter(r=>!isDNP(r)).map(r=>r[0]));return gs.filter(g=>s.has(g)).length>=2}
@@ -1064,7 +1064,9 @@ function absentAdj(fn){
   const t=P.t,th=L==='nba'?15:5,cs=curSeason();
   const recAvg=q=>{const r=played(q.g).filter(x=>D.games[x[0]][1]===cs).slice(-10);return r.length?mean(r.map(fn)):0};
   const grp=x=>L==='nfl'?(x==='WR'||x==='TE'?'rec':x):'all',same=q=>grp(q.p)===grp(P.p);
-  const qbOut=L==='nfl'&&P.p!=='QB'&&out.some(q=>q.p==='QB'&&isStarter(q));
+  // backup QB: only when the QB who started his team's most recent game is out (a new change; older changes are already in his recent games)
+  const lastQB=()=>{const gs=teamGames(t,[cs]);if(!gs.length)return null;const g=gs[gs.length-1].g;let top=null,best=0;for(const q of D.players)if(q.p==='QB')for(const r of q.g)if(r[0]===g&&r[1]===t&&v(r,'ATT')>best){best=v(r,'ATT');top=q}return top};
+  const qbOut=L==='nfl'&&P.p!=='QB'&&(GP.qbfix?out.includes(lastQB()):out.some(q=>q.p==='QB'&&isStarter(q)));
   const gone=out.filter(same),vac=gone.reduce((a,q)=>a+recAvg(q),0);
   const active=D.players.filter(q=>q.t===t&&!out.includes(q)&&same(q)&&roleOf(q)>=th&&recentlyActive(q,t));if(!active.includes(P))active.push(P);
   const tot=active.reduce((a,q)=>a+recAvg(q),0),share=tot>0?recAvg(P)/tot:0;
@@ -1118,7 +1120,8 @@ function project(sd,nc){
     if(nc.orb&&ds[nc.orb].n>=3&&ds.all.avg>0){const m=clamp(1+GP.dor*(ds[nc.orb].avg/ds.all.avg-1),.94,1.06);if(Math.abs(m-1)>.004){f*=m;adj.push([`Their rest (${c.restLbl[nc.orb].toLowerCase()})`,pctS(m),m>=1?'up':'dn',`they allow ${f1(ds[nc.orb].avg)} in that spot vs ${f1(ds.all.avg)} normally.`])}}}
   const ab=absentAdj(fn);
   if(ab&&ab.add>0&&base>0){const m=clamp(1+ab.add/base,1,1.35);if(m-1>.004){f*=m;adj.push(['Teammates out',pctS(m),'up',`${ab.gone.map(q=>q.n).join(', ')} out: ${f1(ab.add)} of their usual output projected to shift to him.`])}}
-  if(ab&&ab.qbOut&&GP.qb!==1){f*=GP.qb;adj.push(['Backup QB',pctS(GP.qb),'dn','His starting quarterback is out.'])}
+  // ...and it hits the passing game, not a running back's carries
+  if(ab&&ab.qbOut&&GP.qb!==1&&(!GP.qbfix||!['RYD','CAR'].includes(sd[0]))){const q_=GP.qbfix&&['R+R YDS','FPTS'].includes(sd[0])&&P.p==='RB'?1-(1-GP.qb)/2:GP.qb;f*=q_;adj.push(['Backup QB',pctS(q_),'dn','The quarterback who started his team\u2019s last game is out.'])}
   if(GP.dp){const a=paceOf(P.t),b=paceOf(nc.opp),lp=leaguePace();if(a&&b&&lp){const m=clamp(1+GP.dp*((a+b)/2/lp-1),.94,1.06);if(Math.abs(m-1)>.004){f*=m;adj.push(['Pace',pctS(m),m>=1?'up':'dn',`these teams average ${f1((a+b)/2)} ${L==='nba'?'possessions':'plays'} vs ${f1(lp)} league-wide.`])}}}
   const lk=nc.home?'home':'away';
   if(me[lk].n>=5&&all>0){const m=clamp(1+GP.dl*(me[lk].avg/all-1),.94,1.06);if(Math.abs(m-1)>.004){f*=m;adj.push([nc.home?'Home game':'Road game',pctS(m),m>=1?'up':'dn',`he averages ${f1(me[lk].avg)} ${nc.home?'at home':'on the road'} vs ${f1(all)} overall.`])}}
@@ -2076,6 +2079,15 @@ function asOf(full,date){
   const sg=full.games.find(g=>g[0]===date);
   return {data:{...full,season:sg?sg[1]:full.season,players,teams:full.teams.map((t,i)=>({...t,l:last[i]||''})),sched:Object.values(todays)},played:new Set(Object.keys(teamOn)),playedOn};
 }
+// debug: replay the model as of a date and return the pieces behind each projection
+window.__glWhy=async function(lg,date,items){
+  await ensure(lg);const full=D,realNow=Date.now,out=[];
+  try{const {data,playedOn}=asOf(full,date);D=data;BT_PLAYED=playedOn;Date.now=()=>Date.parse(date+'T12:00Z');resetCaches();
+    for(const [pid,k] of items){const p=D.players.find(q=>String(q.id)===String(pid));if(!p){out.push(null);continue}const s=spotOf(p),x=s&&s.stats[k];if(!x){out.push(null);continue}
+      const fn=x.sd[2],l10=played(p.g).slice(-10).map(fn);
+      out.push({proj:x.pr.proj,lean:x.pr.lean,avg:x.avg,comps:x.pr.comps,adj:x.pr.adj.map(a=>[a[0],a[1],a[3]]),l10,opp:D.teams[s.nc.opp].a,home:s.nc.home})}
+  }finally{Date.now=realNow;D=full;BT_PLAYED=null;resetCaches()}
+  return out};
 window.__glExport=async function(mode,lg,opts={}){
   await ensure(lg);const full=D,realNow=Date.now,minRole=L==='nba'?12:4;
   try{

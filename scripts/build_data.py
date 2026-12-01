@@ -31,13 +31,21 @@ def get(url, local_dir=None, name=None, csv=False):
         if not os.path.exists(f):
             return None
         return pd.read_csv(f, low_memory=False) if csv else pd.read_parquet(f)
-    try:
-        with urllib.request.urlopen(url, timeout=180) as r:
-            raw = r.read()
-    except urllib.error.HTTPError as e:
-        if e.code == 404:
-            return None
-        raise
+    import time
+    for i in range(4):
+        try:
+            with urllib.request.urlopen(url, timeout=180) as r:
+                raw = r.read()
+            break
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            if i == 3:
+                raise
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            if i == 3:
+                raise
+        time.sleep(10 * (i + 1))
     return pd.read_csv(io.BytesIO(raw), low_memory=False) if csv else pd.read_parquet(io.BytesIO(raw))
 
 

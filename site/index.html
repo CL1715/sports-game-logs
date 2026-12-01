@@ -1482,11 +1482,15 @@ const qtl=d=>{const n=d.length;return Array.from({length:11},(_,i)=>+d[Math.min(
 // same odds from the 11 saved quantiles (history rows), by linear interpolation of the distribution
 function pOverQ(q,line){if(!q)return null;if(line<q[0])return .97;if(line>=q[10])return .03;let i=0;while(i<10&&q[i+1]<=line)i++;const lo=q[i],hi=q[i+1],f=hi>lo?(line-lo)/(hi-lo):0;const cdf=(i+f)/10;return Math.min(.97,Math.max(.03,1-cdf))}
 const TOPMIN_={nba:.65,nfl:.70};let TOPMIN=.65;
+// NBA unders on players under 30 minutes a game are left out: their minutes swing when teammates sit, and PrizePicks prices
+// that in before we can see it. On the first night of real lines those went 41-50%, while unders on 30+ minute starters went 62-72%.
+const topOk=(side,mins)=>!(L==='nba'&&side==='under'&&mins<30);
 // Top calls: every PrizePicks line on the selected day where the model leans 62%+ one way
 function topCallsHtml(day,lines){TOPMIN=TOPMIN_[L];
   const gs=D.sched.filter(g=>etDate(g[0])===day),teams=new Set(gs.flatMap(g=>[g[1],g[2]])),out=[];
   for(const p of D.players){if(!teams.has(p.t)||roleOf(p)<(L==='nba'?16:5)||isOut(injOf(p))||!isActive(p))continue;const s=spotOf(p);if(!s||etDate(s.nc.ng[0])!==day)continue;
     for(const k in s.stats){const l=lines[`${day}|${p.id}|${k}|pp`];if(!l)continue;const x=s.stats[k],po=pOver(x.pr.dist,l[4]);if(po==null)continue;const conf=Math.max(po,1-po);if(conf<TOPMIN)continue;
+      if(!topOk(po>=.5?'over':'under',roleOf(p)))continue;
       const far=x.avg>0&&Math.abs(l[4]/x.avg-1)>=.3;out.push({p,s,k,x,line:l[4],po,conf,side:po>=.5?'over':'under',far,rank:conf*(far?.9:1)})}}
   out.sort((a,b)=>b.rank-a.rank);
   if(!out.length)return `<p class="quiet">No PrizePicks lines for this day where the model leans ${Math.round(TOPMIN*100)}%+ yet. Lines usually post the day before.</p>`;
@@ -2177,7 +2181,8 @@ function lineSec(rows,h){
   const res=(xs,pick)=>{let w=0,l=0,pu=0;for(const x of xs){const sd=pick(x);if(!sd)continue;if(x.a===x.line)pu++;else if((x.a>x.line?1:-1)===sd)w++;else l++}return {w,l,pu,n:w+l}};
   const lean=x=>x.r[18]!=null?side(x,x.r[18]):0,std=x=>side(x,x.r[4]);
   const G_=[['Lean, every pick',pp,lean],['Standard, every pick',pp,std],['Lean 5%+ away from the line',pp.filter(x=>x.r[18]!=null&&Math.abs(x.r[18]/x.line-1)>=.05),lean],['Lean and standard agree',pp.filter(x=>lean(x)&&lean(x)===std(x)),lean],
-    [`Top calls, ${Math.round(TOPMIN_[L]*100)}%+ (their side)`,pp.filter(x=>{const po=pOverQ(x.r[20],x.line);return po!=null&&Math.max(po,1-po)>=TOPMIN_[L]}),x=>pOverQ(x.r[20],x.line)>=.5?1:-1],
+    [`Top calls, ${Math.round(TOPMIN_[L]*100)}%+ (their side)`,pp.filter(x=>{const po=pOverQ(x.r[20],x.line);return po!=null&&Math.max(po,1-po)>=TOPMIN_[L]&&topOk(po>=.5?'over':'under',x.r[12])}),x=>pOverQ(x.r[20],x.line)>=.5?1:-1],
+    ...(L==='nba'?[['Left out: unders on players under 30 min',pp.filter(x=>{const po=pOverQ(x.r[20],x.line);return po!=null&&po<.5&&1-po>=TOPMIN_[L]&&x.r[12]<30}),()=>-1]]:[]),
     ['Top calls, 75%+',pp.filter(x=>{const po=pOverQ(x.r[20],x.line);return po!=null&&Math.max(po,1-po)>=.75}),x=>pOverQ(x.r[20],x.line)>=.5?1:-1],
     ['Favorable list (lean side)',pp.filter(x=>x.r[9]&&x.r[10]),lean],['History spots (over)',pp.filter(x=>x.r[19]===1),()=>1]];
   const row=([l,xs,f])=>{const r=res(xs,f),wp=r.n?r.w/r.n:null;return `<tr><td>${esc(l)}</td><td>${r.n}</td><td>${r.w}–${r.l}${r.pu?` <small class="mutd">${r.pu} push</small>`:''}</td><td class="${wp==null?'':wp>=.55?'up':wp<.5?'dn':''}"><b>${wp==null?'–':Math.round(wp*100)+'%'}</b></td></tr>`};

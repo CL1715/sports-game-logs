@@ -569,10 +569,39 @@ html{scroll-behavior:smooth}
 .resbig{display:flex;align-items:baseline;gap:14px}.resbig b{font:800 54px/1 "Barlow Condensed",sans-serif}.resbig span{font:800 30px/1 "Barlow Condensed",sans-serif}.resbig .up{color:var(--good)}.resbig .dn{color:var(--bad)}
 .resh p{margin:6px 0 0;color:var(--mut);font-size:14px}.resh p b{color:var(--ink)}
 .rdots{display:flex;flex-wrap:wrap;gap:5px;max-width:420px;margin-left:auto}.rd{width:14px;height:14px;border-radius:4px;cursor:help;animation:foldIn .4s var(--ease) both}.rd.w{background:var(--good)}.rd.l{background:var(--bad)}
-.resl summary{cursor:pointer;font-weight:700;color:var(--acc);margin-top:12px}.rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:4px 18px;margin-top:8px}
+.resl summary{cursor:pointer;font-weight:700;color:var(--acc);margin-top:12px}a.resl{display:inline-block;font-weight:700;color:var(--acc);margin-top:12px;text-decoration:none}a.resl:hover{text-decoration:underline}.rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:4px 18px;margin-top:8px}
 .rrow{display:flex;align-items:center;gap:8px;font-size:14px;padding:4px 0;border-bottom:1px solid var(--line)}.rrow a{text-decoration:none;font-weight:600}.rrow .rc{color:var(--mut)}.rrow b{margin-left:auto}.rrow .rm{font-weight:800;width:14px}.rrow.w .rm,.rrow.w b{color:var(--good)}.rrow.l .rm,.rrow.l b{color:var(--bad)}
 @media(max-width:640px){.rdots{margin-left:0}.resbig b{font-size:44px}}
-</style>
+.pkfil{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:end;padding:16px 20px}.pkfil .fsel{display:flex;flex-direction:column;gap:4px}.pkfil .fsel span{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}.pkfil .fsel::after{top:auto;bottom:14px;translate:0 0}
+.pkscore{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:28px;align-items:start}.pkbig small{font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-size:12px}.pkbig p{margin:8px 0 0;color:var(--mut)}.pkbig p b{color:var(--ink)}
+.pkside h3{margin:0 0 8px;font-size:15px}.cfrow,.dyrow{display:grid;align-items:center;gap:10px;width:100%;background:none;border:0;border-radius:8px;padding:6px 8px;font:inherit;color:inherit;cursor:pointer;text-align:left;transition:background .15s}
+.cfrow{grid-template-columns:48px 1fr 44px 54px}.dyrow{grid-template-columns:1fr auto 96px}.dyrow small{white-space:nowrap}.cfrow:hover,.dyrow:hover{background:var(--soft)}.cfrow.on,.dyrow.on{background:var(--soft);box-shadow:inset 3px 0 0 var(--acc)}
+.cfrow small,.dyrow small{color:var(--mut);text-align:right}.cfl{font-weight:700}.cfb{position:relative;height:10px;border-radius:5px;background:var(--line);overflow:hidden}.cfb i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--mut);transition:width .4s var(--ease)}.cfb i.up{background:var(--good)}.cfb i.dn{background:var(--bad)}.cfb em{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.5}
+.pkday{margin-top:18px}.pkdh{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-bottom:2px solid var(--ink)}.pkdh span{font-weight:700}
+.pkhead,.pkrow{display:grid;grid-template-columns:22px minmax(150px,240px) minmax(170px,240px) 130px 60px 60px;justify-content:start;gap:10px;align-items:center}
+.pkhead{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:6px 4px}.pkhead span:nth-child(n+5){text-align:right}
+.pkrow{padding:7px 4px;border-bottom:1px solid var(--line);font-size:14px;transition:background .15s}.pkrow:hover{background:var(--soft)}
+.pkm{font-weight:800;text-align:center}.pkrow.hit .pkm,.pkrow.hit .pka{color:var(--good)}.pkrow.miss .pkm,.pkrow.miss .pka{color:var(--bad)}.pkrow.pend .pkm,.pkrow.push .pkm{color:var(--mut)}
+.pkp a{font-weight:600;text-decoration:none}.pkp small{display:block;color:var(--mut);font-size:12px}.pks i{font-style:normal;font-weight:800;font-size:12px;padding:2px 6px;border-radius:5px;margin-right:4px}.pks i.over{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}.pks i.under{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.pkc{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px}.cbar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.cbar i{display:block;height:100%;background:var(--acc)}
+.pkj{text-align:right;color:var(--mut)}.pka{text-align:right;font-size:15px}
+.advd>summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:2px}.advd>summary::-webkit-details-marker{display:none}.advd>summary b{font-size:18px}.advd>summary b::before{content:'▸ ';color:var(--acc)}.advd[open]>summary b::before{content:'▾ '}.advd>summary span{color:var(--mut);font-size:14px}
+.advd #advBody .hwrap{padding:0;margin-top:14px}
+@media(max-width:900px){.pkscore{grid-template-columns:1fr}}
+@media(max-width:640px){.pkhead{display:none}.pkrow{grid-template-columns:20px 1fr auto;grid-template-areas:"m p a" "m s s" "m c j";row-gap:3px}.pkm{grid-area:m}.pkp{grid-area:p}.pka{grid-area:a}.pks{grid-area:s}.pkc{grid-area:c;max-width:170px}.pkj{grid-area:j;font-size:12px}.pkj::before{content:'proj '}}
+.pkitem{border-bottom:1px solid var(--line)}.pkitem .pkrow{border-bottom:0;cursor:pointer;grid-template-columns:22px minmax(150px,240px) minmax(170px,240px) 130px 60px 60px 20px}.pkhead{grid-template-columns:22px minmax(150px,240px) minmax(170px,240px) 130px 60px 60px 20px}
+.pkitem .ddet{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s var(--ease)}.pkitem .ddet>div{overflow:hidden;opacity:0;transition:opacity .3s}
+.pkitem:hover .ddet,.pkitem.open .ddet,.pkitem:focus-within .ddet{grid-template-rows:1fr;transition-delay:.25s}.pkitem:hover .ddet>div,.pkitem.open .ddet>div,.pkitem:focus-within .ddet>div{opacity:1;transition-delay:.25s}
+.pkitem:hover .dchev,.pkitem.open .dchev{rotate:180deg}.pkitem:hover,.pkitem.open{background:var(--soft)}
+.pkwhy{display:grid;grid-template-columns:1.15fr 1fr;gap:10px 32px;padding:6px 14px 16px 36px;font-size:14px;line-height:1.5}
+.pkwhy h4{margin:6px 0 4px;font-size:16px}.pkwhy h4.up{color:var(--good)}.pkwhy h4.dn{color:var(--bad)}.pkwhy h5{margin:12px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.pkwhy .wlead{margin:2px 0 6px}.pkwhy ul{margin:4px 0;padding-left:18px}.pkwhy li{margin:2px 0}.pkwhy .fine{margin:4px 0}
+.wchips{display:flex;flex-wrap:wrap;gap:4px}.wc{min-width:34px;text-align:center;font-weight:700;font-size:13px;padding:3px 6px;border-radius:6px;background:var(--line)}.wc.up{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}.wc.dn{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+@media(hover:none){.pkitem:hover .ddet{grid-template-rows:0fr}.pkitem:hover .ddet>div{opacity:0}.pkitem.open .ddet{grid-template-rows:1fr}.pkitem.open .ddet>div{opacity:1}.pkitem:hover{background:none}.pkitem.open{background:var(--soft)}}
+@media(max-width:800px){.pkwhy{grid-template-columns:1fr;padding-left:14px}}
+@media(max-width:640px){.pkitem .pkrow{grid-template-columns:20px 1fr auto;grid-template-areas:"m p a" "m s s" "m c j"}.pkitem .dchev{display:none}}
+.pks i.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn);font-weight:700;text-transform:none}
+.lst.pkday:not(.all)>*:nth-child(7){display:block}</style>
 </head>
 <body>
 <div class="top"><div class="wrap">
@@ -623,6 +652,7 @@ html{scroll-behavior:smooth}
     <div class="ptabs" id="ptabs" role="tablist"><button type="button" data-t="ov" aria-pressed="true">Overview</button><button type="button" data-t="adv" aria-pressed="false">Advanced</button></div>
     <section class="blk rv on" id="advBox"></section>
     <section class="blk livep" id="liveP" hidden></section>
+    <section class="blk rv" id="plPicks" hidden></section>
     <section class="blk rv casebox" id="caseBox" hidden></section>
     <section class="blk rv stats" id="recBox">
       <div class="ctl"><div class="grp" id="statGrp" aria-label="Stat"></div></div>
@@ -1501,14 +1531,9 @@ function topCallsHtml(day,lines){TOPMIN=TOPMIN_[L];
       const far=x.avg>0&&Math.abs(l[4]/x.avg-1)>=.3;out.push({p,s,k,x,line:l[4],po,conf,side:po>=.5?'over':'under',far,rank:conf*(far?.9:1)})}}
   out.sort((a,b)=>b.rank-a.rank);
   if(!out.length)return `<p class="quiet">No PrizePicks lines for this day where the model leans ${Math.round(TOPMIN*100)}%+ yet. Lines usually post the day before.</p>`;
-  const rows=out.map(c=>{const {p,s,k,x}=c,tm=D.teams[p.t],o=D.teams[s.nc.opp],fn=x.sd[2],l10=played(p.g).slice(-10).map(fn),hits=l10.filter(v_=>c.side==='over'?v_>c.line:v_<c.line).length,med=x.pr.dist[Math.floor(x.pr.dist.length/2)];
-    const why=(x.pr.adj||[]).slice().sort((a,b)=>Math.abs(parseFloat(b[1]))-Math.abs(parseFloat(a[1]))).slice(0,3);
-    return `<div class="drop" tabindex="0" style="--tcb:#${esc(tm.c)}"><div class="dsum"><span class="dn_">${playerLink(p,`<b>${esc(p.n)}</b>`)}<small>${esc(tm.a)} ${s.nc.home?'vs':'@'} ${esc(o.a)} · ${esc(p.p)}</small></span>
-      <span class="dq"><span class="qchip ${c.side==='over'?'up':'dn'}"><b>${c.side==='over'?'OVER':'UNDER'} ${c.line}</b> ${esc(statName(k))}</span>${c.far?`<span class="qchip warn" tabindex="0" data-tip="${esc(T('Check the news','~This line sits 30%+ away from his season average. PrizePicks may know something the model doesn\u2019t (a starter out, a role change), so a big disagreement here is less trustworthy.'))}">check news</span>`:''}<span class="conf" style="--c:${Math.round(c.conf*100)}">${Math.round(c.conf*100)}%</span></span><i class="dchev">▾</i></div>
-      <div class="ddet"><div><p class="wmain">Projects ${f1(x.pr.proj)} (a typical night around ${f1(med)}) vs the ${c.line} line.</p><ul>
-        <li>Went ${c.side} ${c.line} in <b>${hits} of his last ${l10.length}</b> (${l10.map(fv).join(', ')}).</li>
-        <li>Season average ${f1(x.avg)}.</li>${why.map(a=>`<li>${esc(a[0])}: ${esc(a[1])}. ${esc(a[3]||'')}</li>`).join('')}</ul></div></div></div>`}).join('');
-  return `<div class="lst">${rows}</div>${out.length>6?`<button class="chip more" data-more>Show all ${out.length}</button>`:''}`;
+  const rows=out.map(c=>{const {p,s,k,x}=c,r=[day,String(p.id),k,x.pr.floor,x.pr.proj,x.pr.up,x.avg,x.edge,0,0,0,0,roleOf(p),1,s.nc.opp,s.nc.home?1:0,p.p,MODEL_V,x.pr.lean,0,null];
+    const it={r,p,a:null,line:c.line,side:c.side,conf:c.conf,res:'pend',far:c.far};PKX.set(`${day}|${p.id}|${k}`,it);return pickItem(it)}).join('');
+  return `<div class="lst pkday">${PKHEAD}${rows}</div>${out.length>6?`<button class="chip more" data-more>Show all ${out.length}</button>`:''}<p class="fine">Hover or tap a pick for the full reasoning.</p>`;
 }
 function paintTop(){const box=$('topBox');if(!box||VIEW!=='home')return;const ps=[...$('homeView').querySelectorAll('.dpanel')],p=ps[HDAY[L]||0];if(!p){box.hidden=true;return}
   const day=p.dataset.date;box.hidden=false;box.querySelector('.tcbody').innerHTML='<p class="quiet">Loading lines…</p>';box.querySelector('.tcday').textContent=p.dataset.lbl;
@@ -1531,7 +1556,7 @@ function paintResults(){const box=$('resBox');if(!box)return;loadHist(L).then(h=
   box.hidden=false;box.innerHTML=`<div class="resh"><div><small>Top calls · ${esc(fmtDay(day+'T12:00:00'))}</small><div class="resbig"><b class="${cls}">${w}-${l}</b><span class="${cls}">${pc}%</span></div>
       <p>Overs ${rec(ov)} · Unders ${rec(un)} · Since tracking began: <b>${tw}-${all.length-tw} (${tp}%)</b> over ${days} day${days>1?'s':''}</p></div>
     <div class="rdots">${dots}</div></div>
-    <details class="resl"><summary>See every call</summary><div class="rlist">${list}</div></details>
+    <a class="resl" href="#acc-${L}">See every pick and why it hit or missed →</a>
     <p class="fine">Graded against each player's PrizePicks line saved before tip-off. Break-even is about 55% per leg for 3-leg 6x parlays.</p>`;
   reveal(box)})}
 
@@ -1596,7 +1621,7 @@ function setPlayer(p){
   replay($('whoBox'),'in');
   renderContext();render(true);
   replay($('ticket'),'in2');
-  renderCase();liveKick();
+  renderCase();liveKick();{const pid=String(P.id);picksBox('plPicks',`Our picks on ${esc(P.n.split(' ').slice(-1)[0])}`,x=>x.r[1]===pid&&x.r[0]>=addDays(etDate(new Date(Date.now()).toISOString()),-3))}
   if(PTAB==='adv')renderAdv();
 }
 
@@ -1864,8 +1889,8 @@ function ensure(lg){
   const sv=saved[L]||{};st={stat:sv.stat||null,range:sv.range||cfg().defRange,loc:sv.loc||'all',mark:null,opp:null};P=null;
   const go=d=>{D=d;C={};d.cols.forEach((k,i)=>C[k]=i+7);buildTG();buildTGS();
     $('thru').textContent=cfg().thru(d);
-    $('foot').textContent=lg==='nba'?'NBA box scores from ESPN via the open hoopR dataset: regular season, play-in and playoffs from the last three seasons. Defense vs position uses this season only, grouped by guard, forward and center. Injuries and news from ESPN. Projections are simple summaries of the numbers here, not predictions. Refreshed automatically every hour. No odds or lines are shown.'
-      :'NFL weekly player stats, schedule and stadium data from the open nflverse data: regular season and playoffs from the last three seasons. Defense vs position uses this season only. Fantasy points are PPR. Injuries, news and forecasts from ESPN. Projections are simple summaries of the numbers here, not predictions. Refreshed automatically every hour. No odds or lines are shown.'};
+    $('foot').textContent=lg==='nba'?'NBA box scores from ESPN via the open hoopR dataset: regular season, play-in and playoffs from the last three seasons. Defense vs position uses this season only, grouped by guard, forward and center. Injuries and news from ESPN. Projections are simple summaries of the numbers here, not predictions. Refreshed automatically every hour. PrizePicks lines are only used to grade picks; the model never sees them.'
+      :'NFL weekly player stats, schedule and stadium data from the open nflverse data: regular season and playoffs from the last three seasons. Defense vs position uses this season only. Fantasy points are PPR. Injuries, news and forecasts from ESPN. Projections are simple summaries of the numbers here, not predictions. Refreshed automatically every hour. PrizePicks lines are only used to grade picks; the model never sees them.'};
   if(cache[lg]){go(cache[lg]);return Promise.resolve()}
   return fetch(cfg().file,{cache:'no-cache'}).then(r=>r.json()).then(d=>{
     const cs=d.season;
@@ -1882,7 +1907,7 @@ async function route(){
       show('game');renderGame(gi);setCrumb(gi>=0?`${esc(m[2])} @ ${esc(m[3])}`:'');reveal($('gameView'));scrollTo(0,0);return}
     if((m=h.match(/^cmp-(nba|nfl)-([^_]+)(?:_(.+))?$/))){await ensure(m[1]);const a=D.players.find(x=>String(x.id)===m[2]),b=m[3]?D.players.find(x=>String(x.id)===m[3]):null;if(a){show('cmp');renderCmp(a,b);setCrumb(playerLink(a,esc(a.n)),b?'vs '+esc(b.n):'Compare');reveal($('cmpView'));scrollTo(0,0);return}}
     if(h==='picks'){await ensure(D?L:(saved.league==='nfl'?'nfl':'nba'));show('picks');renderPicks();setCrumb('Pick journal');scrollTo(0,0);return}
-    if((m=h.match(/^acc-(nba|nfl)$/))){await ensure(m[1]);show('acc');renderAcc();setCrumb('Projection accuracy');scrollTo(0,0);return}
+    if((m=h.match(/^acc-(nba|nfl)$/))){await ensure(m[1]);show('acc');renderAcc();setCrumb('Pick results');scrollTo(0,0);return}
     m=h.match(/^home-(nba|nfl)$/);await ensure(m?m[1]:(saved.league==='nfl'?'nfl':'nba'));renderHome();show('home');scrollTo(0,0);
   }catch(e){$('thru').textContent='Could not load stats.';console.error(e);window.__lastErr=String(e&&e.stack||e)}
 }
@@ -1967,13 +1992,13 @@ function renderHome(){
     <div class="ddots">${dk.map((d,i)=>`<button class="dd" data-dday="${i}" aria-label="${esc(d)}"></button>`).join('')}</div></div>
     ${dk.map((d,i)=>`<div class="dpanel" data-day="${i}" data-lbl="${esc(d)}" data-date="${esc(etDate(days[d][0][0]))}" data-n="${days[d].length}" hidden><div class="games">${days[d].map(gameCard).join('')}</div></div>`).join('')}`:`<p class="quiet">No games scheduled in the next few days.</p>`;
   const top=spots[0],nextG=games[0];
-  const strip=`<div class="hstrip"><div><b>${games.length}</b><small>upcoming game${games.length===1?'':'s'}</small></div>${nextG?`<a href="#${gameKey(nextG)}"><b>${esc(until(nextG[0])||fmtTime(nextG[0]))}</b><small>next: ${esc(D.teams[nextG[2]].a)} @ ${esc(D.teams[nextG[1]].a)}</small></a>`:''}${top?`<a href="#p-${L}-${encodeURIComponent(top[0].id)}"><b>+${Math.round(top[1].best.edge*100)}%</b><small>top spot: ${esc(top[0].n)}</small></a>`:''}<div><b>${sp.length}</b><small>starred</small></div></div>`;
+  const strip=`<div class="hstrip"><div><b>${games.length}</b><small>upcoming game${games.length===1?'':'s'}</small></div>${nextG?`<a href="#${gameKey(nextG)}"><b>${esc(until(nextG[0])||fmtTime(nextG[0]))}</b><small>next: ${esc(D.teams[nextG[2]].a)} @ ${esc(D.teams[nextG[1]].a)}</small></a>`:''}</div>`;
   $('homeView').innerHTML=`<div class="band hero">${heroArt()}<div class="wrap"><h1>${c.name} ${L==='nba'?'slate':'this week'}</h1><p>${esc(c.thru(D))}</p>${strip}</div></div>
   <div class="hwrap">${forYou()}<section class="blk rv resbox" id="resBox" hidden></section><section class="blk" id="dayBox">${dayHtml}</section>
-  <section class="blk rv" id="topBox" hidden><h2>Top calls <small class="tcday"></small></h2><p class="sub">Every PrizePicks line for the selected day where the model leans ${Math.round(TOPMIN_[L]*100)}% or more to one side. The % comes from his last 30 games rescaled to tonight's projection: the share of them that land over (or under) the line. In the back-test against a stand-in line, NBA calls at 65%+ were right about 68% of the time and NFL calls at 70%+ about 65%. Real PrizePicks lines are sharper, so expect less; a "check news" tag means the line is far from his norm and may reflect news the model hasn't seen. Results are tracked on the Accuracy page.</p><div class="tcbody"></div></section>
+  <section class="blk rv" id="topBox" hidden><h2>Top calls <small class="tcday"></small></h2><p class="sub">Every PrizePicks line this day where our model gives one side ${Math.round(TOPMIN_[L]*100)}% or better. The % is how often his recent games, scaled to tonight's projection, land on that side of the line. A "check news" tag means the line is far from his norm, which usually means news the model hasn't seen. How these have done is on the Accuracy page.</p><div class="tcbody"></div></section>
   <div class="hcols2"><section class="blk rv"><h2>History spots</h2><p class="sub">Players who've faced tonight's opponent ${L==='nba'?'2+ times in the last year':'2+ times in the last two years'}, averaged 10%+ above tonight's projection against them, and beat it in most of those games. The small numbers are those games, newest last.</p><div class="lst">${histHtml}</div>${hs.length>6?`<button class="chip more" data-more>Show all ${hs.length}</button>`:''}</section>
   <section class="blk rv"><h2>Favorable spots</h2><p class="sub">Ranked by situational edge: how much the matchup, home or away, rest and recent form push a stat above his normal level. Hover the chips and numbers for the why.</p><div class="lst">${favHtml}</div>${spots.length>6?`<button class="chip more" data-more>Show all ${spots.length}</button>`:''}</section></div>
-  <section class="blk rv"><h2>Starred</h2><p class="sub">Your followed ${c.name} players and their projections for the next game.</p>${starHtml}</section></div>`;
+  ${sp.length?`<section class="blk rv"><h2>Starred</h2><p class="sub">Your followed ${c.name} players and their projections for the next game.</p>${starHtml}</section>`:''}</div>`;
   showDay(HDAY[L]||0,0);liveKick();paintResults();
 }
 const HDAY={};
@@ -2052,8 +2077,8 @@ function renderGame(gi){
     <div class="card2">${injCard(t,false)}</div></section>`};
   $('gameView').innerHTML=`<div class="band mast gmast"><div class="wrap"><div class="face big">${teamLink(a,`<div>${logoImg(ta)}<div class="lbl">${esc(ta.n)}</div><small>${esc(record(a))}</small></div>`)}<div class="vsx">@</div>${teamLink(h,`<div>${logoImg(th)}<div class="lbl">${esc(th.n)}</div><small>${esc(record(h))}</small></div>`)}</div>
     <div class="when">${esc(fmtDay(g[0]))} · ${esc(fmtTime(g[0]))}${venue?' · '+esc(venue):''}</div><div id="gLive"></div><div class="ctx">${rest(a)}${rest(h)}</div></div></div>
-  <div class="gcols"><section class="blk livebox" id="liveBox" style="grid-column:1/-1" hidden></section><section class="blk rv whybox" id="whyBox" style="grid-column:1/-1" hidden></section><section class="blk rv bestbox" id="bestBox" style="grid-column:1/-1"><h2>Best plays in this game</h2><p class="quiet">Loading…</p></section><section class="blk rv tapebox" style="--ac:#${esc(ta.c)};--hc:#${esc(th.c)}">${tape(a,h)}</section>${panel(a)}${panel(h)}</div>`;
-  CURG=g;renderBest(g);liveKick();
+  <div class="gcols"><section class="blk livebox" id="liveBox" style="grid-column:1/-1" hidden></section><section class="blk rv" id="gPicks" style="grid-column:1/-1" hidden></section><section class="blk rv whybox" id="whyBox" style="grid-column:1/-1" hidden></section><section class="blk rv bestbox" id="bestBox" style="grid-column:1/-1"><h2>Best plays in this game</h2><p class="quiet">Loading…</p></section><section class="blk rv tapebox" style="--ac:#${esc(ta.c)};--hc:#${esc(th.c)}">${tape(a,h)}</section>${panel(a)}${panel(h)}</div>`;
+  CURG=g;renderBest(g);liveKick();{const d=etDate(g[0]),ts=[g[1],g[2]];picksBox('gPicks','Our picks in this game',x=>x.r[0]===d&&x.p&&ts.includes(x.p.t))}
 }
 function renderBest(g){
   loadAdv(L).then(A=>{const box=$('bestBox');if(!box||VIEW!=='game')return;
@@ -2191,9 +2216,129 @@ function favLog(G){
       <span class="fbar">${g.length?`<i class="${cls}" style="width:${(rate*100).toFixed(0)}%"></i>`:''}</span><span class="fd ${avgd==null?'':avgd>=0?'up':'dn'}">${avgd==null?'':pc(avgd)}</span></summary>
       <div class="scroll"><table class="sp fdt2"><thead><tr><th>Player</th><th>Stat</th><th>Edge</th><th>Season avg</th><th>Floor</th><th>Std</th><th>Lean</th><th>Upside</th><th>Actual</th><th>Result</th></tr></thead><tbody>${rows}</tbody></table></div></details>`}).join('')}</div>`;
 }
+
+// ---------------- Accuracy: every pick vs its PrizePicks line
+let PK={conf:'',side:'all',stat:'all',res:'done',day:'all'};try{Object.assign(PK,JSON.parse(localStorage.getItem('pgl-pk')||'{}'))}catch(e){}
+function allPicks(h){const L_=h.lines||{},G=gradeAll(h),pl=new Map(D.players.map(p=>[String(p.id),p])),seen=new Map();
+  const add=(r,a,p,graded)=>{if(r[13]!==1||!r[20])return;const l=L_[`${r[0]}|${r[1]}|${r[2]}|pp`];if(!l)return;const po=pOverQ(r[20],l[4]),side=po>=.5?'over':'under',conf=Math.max(po,1-po);
+    if(conf<.55||!topOk(side,r[12]))return;const res=!graded?'pend':a===l[4]?'push':(a>l[4])===(side==='over')?'hit':'miss';
+    seen.set(`${r[0]}|${r[1]}|${r[2]}`,{r,p:p||pl.get(r[1]),a,line:l[4],side,conf,res})};
+  for(const x of G.out)add(x.r,x.a,x.p,true);for(const r of G.pend)add(r,null,null,false);
+  return [...seen.values()]}
+const recOf=xs=>{const w=xs.filter(x=>x.res==='hit').length,l=xs.filter(x=>x.res==='miss').length;return {w,l,n:w+l,pc:w+l?w/(w+l):null}};
+const pcTxt=r=>r.pc==null?'–':Math.round(r.pc*100)+'%',pcCls=r=>r.pc==null?'':r.pc>=.6?'up':r.pc<.52?'dn':'';
+function renderAccBody(){const box=$('accBody'),h=HIST[L];if(!h||!box)return;
+  if(!['0.55','0.6','0.65','0.7','0.75','0.8'].includes(PK.conf))PK.conf=String(TOPMIN_[L]);if(PK.res==='all')PK.res='done';
+  box.innerHTML=`<div class="hwrap"><div id="pkBody"></div>
+    <details class="blk advd" id="advD"><summary><b>Model details</b><span>Projection error, back-test, favorable list, by stat. For checking the model, not for picking bets.</span></summary><div id="advBody"></div></details></div>`;
+  paintPicks()}
+function paintPicks(){const box=$('pkBody'),h=HIST[L];if(!box||!h)return;PKX.clear();
+  const all=allPicks(h),stats=[...new Set(all.map(x=>x.r[2]))],days=[...new Set(all.map(x=>x.r[0]))].sort().reverse();
+  if(PK.day!=='all'&&!days.includes(PK.day))PK.day='all';if(PK.stat!=='all'&&!stats.includes(PK.stat))PK.stat='all';
+  const cf=+PK.conf,base=all.filter(x=>(PK.side==='all'||x.side===PK.side)&&(PK.stat==='all'||x.r[2]===PK.stat)&&(PK.day==='all'||x.r[0]===PK.day));
+  const xs=base.filter(x=>x.conf>=cf),R0=recOf(xs),pend=xs.filter(x=>x.res==='pend').length,ov=recOf(xs.filter(x=>x.side==='over')),un=recOf(xs.filter(x=>x.side==='under'));
+  const sel=(k,opts)=>`<label class="fsel${PK[k]!==opts[0][0]&&k!=='conf'?' set':''}"><span>${{conf:'Confidence',side:'Side',stat:'Stat',res:'Result',day:'Day'}[k]}</span><select data-pk="${k}">${opts.map(([v,l])=>`<option value="${esc(v)}"${PK[k]===v?' selected':''}>${esc(l)}</option>`).join('')}</select></label>`;
+  const confs=['0.55','0.6','0.65','0.7','0.75','0.8'];
+  if(!all.length){box.innerHTML=`<section class="blk"><p class="quiet">No picks graded yet. Lines are saved before each game and graded once the box score is in.</p></section>`;return}
+  // hit rate by confidence (ignores the confidence filter, uses the others)
+  const byConf=confs.map(c=>{const r=recOf(base.filter(x=>x.conf>=+c));return {c,r}}),mx=1;
+  const confRows=byConf.map(({c,r})=>`<button class="cfrow${PK.conf===c?' on':''}" data-pkset="conf=${c}"><span class="cfl">${Math.round(c*100)}%+</span><span class="cfb"><i class="${pcCls(r)||'mid'}" style="width:${r.pc==null?0:(r.pc*100).toFixed(0)}%"></i><em style="left:55%"></em></span><b class="${pcCls(r)}">${pcTxt(r)}</b><small>${r.w}-${r.l}</small></button>`).join('');
+  const dayRows=days.map(d=>{const r=recOf(base.filter(x=>x.r[0]===d&&x.conf>=cf)),pn=base.filter(x=>x.r[0]===d&&x.conf>=cf&&x.res==='pend').length;
+    return `<button class="dyrow${PK.day===d?' on':''}" data-pkset="day=${d}"><span>${esc(fmtDay(d+'T12:00:00'))}</span><b class="${pcCls(r)}">${r.n?`${r.w}-${r.l}`:''}</b><small>${r.n?pcTxt(r):pn?pn+' not played':'–'}</small></button>`}).join('');
+  // the list
+  const shown=xs.filter(x=>PK.res==='done'?x.res!=='pend':x.res===PK.res);const byDay=new Map();for(const x of shown){if(!byDay.has(x.r[0]))byDay.set(x.r[0],[]);byDay.get(x.r[0]).push(x)}
+  const ord={hit:0,miss:1,push:2,pend:3},mark={hit:'✓',miss:'✗',push:'–',pend:'•'};
+  const list=[...byDay.keys()].sort().reverse().map(d=>{const g=byDay.get(d).sort((a,b)=>b.conf-a.conf),r=recOf(g);
+    return `<div class="pkday"><div class="pkdh"><b>${esc(fmtDay(d+'T12:00:00'))}</b><span class="${pcCls(r)}">${r.n?`${r.w}-${r.l} · ${pcTxt(r)}`:'pending'}</span></div>
+      ${PKHEAD}
+      ${g.map(pickItem).join('')}</div>`}).join('');
+  clearTimeout(paintPicks.t);const warm=[...byDay.keys()].sort().reverse().filter(d=>byDay.get(d).some(x=>x.res!=='pend')).slice(0,3);
+  const step=()=>{const d=warm.shift();if(!d||VIEW!=='acc')return;try{whyDay(d)}catch(e){}paintPicks.t=setTimeout(step,400)};paintPicks.t=setTimeout(step,1200);
+  box.innerHTML=`<section class="blk rv on pkfil">
+      ${sel('conf',confs.map(c=>[c,Math.round(c*100)+'%+ confident']))}${sel('side',[['all','Overs + unders'],['over','Overs only'],['under','Unders only']])}
+      ${sel('stat',[['all','All stats'],...stats.map(k=>[k,statName(k)])])}${sel('res',[['done','Hits + misses'],['hit','Hits only'],['miss','Misses only'],['pend','Not played yet']])}
+      ${sel('day',[['all','All days'],...days.map(d=>[d,fmtDay(d+'T12:00:00')])])}</section>
+    <section class="blk rv on pkscore"><div class="pkbig"><small>${PK.day==='all'?`All picks since ${esc(fmtDay(days[days.length-1]+'T12:00:00'))}`:esc(fmtDay(PK.day+'T12:00:00'))} · ${Math.round(cf*100)}%+ confident</small>
+        <div class="resbig"><b class="${pcCls(R0)}">${R0.w}-${R0.l}</b><span class="${pcCls(R0)}">${pcTxt(R0)}</span></div>
+        <p>Overs <b>${ov.w}-${ov.l}</b>${ov.n?` (${pcTxt(ov)})`:''} · Unders <b>${un.w}-${un.l}</b>${un.n?` (${pcTxt(un)})`:''}${pend?` · <a href="#" data-pkset="res=pend">${pend} not played yet</a>`:''}</p>
+        <p class="fine">You need about 55% per pick to break even on 3-pick 6x entries. Green is 60%+, red is under 52%.</p></div>
+      <div class="pkside"><h3>Hit rate by confidence</h3>${confRows}<p class="fine">Tap a row to filter. The tick marks 55%.</p></div>
+      <div class="pkside"><h3>By day</h3>${dayRows}</div></section>
+    <section class="blk rv on"><h2>${PK.res==='pend'?'Not played yet':'Every pick'} (${shown.length})</h2>${shown.length?list:`<p class="quiet">No picks match these filters.</p>`}
+      <p class="fine">Hover a pick (tap on a phone) to see why we made it and what happened. Each pick is the side our model gives the better chance against the PrizePicks line. Confidence is that chance, from the player's recent games scaled to tonight's projection. The lines are only used to grade; the model never sees them.${L==='nba'?' NBA unders on players averaging under 30 minutes are left out, same as Top calls.':''}</p></section>`;
+}
+
+
+// ---------------- the story behind each pick: why we made it, then what happened
+function pickItem(x){const mark={hit:'✓',miss:'✗',push:'–',pend:'•'};const r_=x.r,o=Number.isInteger(r_[14])?D.teams[r_[14]]:null,p=x.p;
+        const key=`${r_[0]}|${r_[1]}|${r_[2]}`;PKX.set(key,x);
+        return `<div class="pkitem ${x.res}" data-pkey="${esc(key)}"><div class="pkrow ${x.res}" tabindex="0"><span class="pkm">${mark[x.res]}</span>
+          <span class="pkp">${p?playerLink(p,esc(p.n)):esc(r_[1])}<small>${p?esc(D.teams[p.t].a):''}${o?` ${r_[15]?'vs':'@'} ${esc(o.a)}`:''}</small></span>
+          <span class="pks"><i class="${x.side}">${x.side==='over'?'OVER':'UNDER'}</i> ${x.line} ${esc(statName(r_[2]))}${x.far?` <i class="warn" tabindex="0" data-tip="${esc(T('Check the news','~This line is 30%+ away from his season average. PrizePicks may know something the model doesn\u2019t, like a starter out or a role change.'))}">check news</i>`:''}</span>
+          <span class="pkc"><span class="cbar"><i style="width:${((x.conf-.5)*200).toFixed(0)}%"></i></span>${Math.round(x.conf*100)}%</span>
+          <span class="pkj">${f1(r_[4])}</span><b class="pka">${x.res==='pend'?'–':fv(x.a)}</b><i class="dchev">▾</i></div><div class="ddet"><div class="pkwhy"></div></div></div>`}
+const PKHEAD=`<div class="pkhead"><span></span><span>Player</span><span>Pick</span><span>Conf.</span><span>Proj.</span><span>Actual</span><span></span></div>`;
+const LONGN={PTS:'points',REB:'rebounds',AST:'assists','3PM':'threes',PRA:'pts+reb+ast','P+R':'pts+reb','P+A':'pts+ast','R+A':'reb+ast',STL:'steals',BLK:'blocks','STL+BLK':'steals+blocks',TO:'turnovers',FPTS:'fantasy points',PYD:'passing yards',PTD:'passing TDs',RYD:'rushing yards',RECYD:'receiving yards',REC:'catches',CAR:'carries',TGT:'targets',ATT:'pass attempts',CMP:'completions',INT:'interceptions','R+R YDS':'rush+rec yards','P+R YDS':'pass+rush yards'};
+const PKX=new Map(),WHY={},fmtShort=d=>new Date(d+'T12:00:00').toLocaleDateString([],{month:'short',day:'numeric',year:'2-digit'});
+// replay the model as of a game day (only games before it) and keep the pieces behind each projection
+function whyDay(date){const full=D,realNow=Date.now,todo=[...PKX.values()].filter(x=>x.r[0]===date&&!(`${date}|${x.r[1]}|${x.r[2]}` in WHY));if(!todo.length)return;
+  const live=!full.players.some(p=>p.g.some(r=>full.games[r[0]][0]===date));
+  try{if(!live){const {data,playedOn}=asOf(full,date);D=data;BT_PLAYED=playedOn;Date.now=()=>Date.parse(date+'T12:00Z');resetCaches()}
+    for(const x of todo){const key=`${date}|${x.r[1]}|${x.r[2]}`;let st=null;
+      try{const p=D.players.find(q=>String(q.id)===x.r[1]),s=p&&spotOf(p);if(s&&(!live||etDate(s.nc.ng[0])===date))st=s.stats[x.r[2]]}catch(e){}
+      WHY[key]=st?{comps:st.pr.comps||[],adj:(st.pr.adj||[]).map(a=>[a[0],a[1],a[3]]),base:st.pr.base}:{}}
+  }finally{if(!live){Date.now=realNow;D=full;BT_PLAYED=null;resetCaches()}}}
+function pickWhy(x){const p=x.p,r=x.r,k=r[2];if(!p)return '<p class="quiet">Player not found.</p>';
+  const sd=sdFor(p,k);if(!sd)return '<p class="quiet">No breakdown for this stat.</p>';const fn=sd[2];
+  whyDay(r[0]);const W=WHY[`${r[0]}|${r[1]}|${k}`]||{},proj=r[4],line=x.line,side=x.side,SD=side.toUpperCase(),st=LONGN[k]||statName(k).toLowerCase();
+  const o=Number.isInteger(r[14])?D.teams[r[14]]:null,prior=played(p.g).filter(g=>D.games[g[0]][0]<r[0]),l10=prior.slice(-10),vals=l10.map(fn),clr=vals.filter(v=>side==='over'?v>line:v<line).length;
+  const gap=proj-line,gp=line?Math.round(Math.abs(gap)/line*100):0,pct=n=>Math.round(n*100)+'%';
+  const out=[];
+  // 1. the call
+  out.push(`<div class="wcol"><h4>Why we took the ${SD} ${line}</h4>
+    <p class="wlead">We projected <b>${f1(proj)}</b> ${st}, ${Math.abs(gap)<.05?'right on':`${f1(Math.abs(gap))} ${gap>0?'above':'below'}`} the line${gp&&Math.abs(gap)>=.05?` (${gp}%)`:''}, and gave the ${side} a <b>${pct(x.conf)}</b> chance. His season average going in was ${f1(r[6])}.</p>`);
+  // how the number was built
+  if(W.comps&&W.comps.length){const ws=W.comps.reduce((a,c)=>a+c[2],0),bl=ws?W.comps.reduce((a,c)=>a+c[1]*c[2],0)/ws:null;
+    let exp=bl;const adj=(W.adj||[]).map(a=>{const m=parseFloat(String(a[1]).replace('%',''));if(isFinite(m)&&exp!=null)exp*=1+m/100;return a});
+    out.push(`<h5>How the ${f1(proj)} was built</h5><ul>${W.comps.map(c=>`<li><b>${esc(c[0][0].toUpperCase()+c[0].slice(1))}:</b> ${f1(c[1])} <span class="mutd">(counts ${Math.round(c[2]/ws*100)}%)</span></li>`).join('')}
+      ${bl!=null?`<li>Blended: <b>${f1(bl)}</b></li>`:''}
+      ${adj.map(a=>`<li><b>${esc(a[0])} ${esc(a[1])}:</b> ${esc(a[2]||'')}</li>`).join('')}
+      ${exp!=null&&Math.abs(proj/exp-1)>=.03?`<li><b>Other model pieces ${proj<exp?'−':'+'}${Math.round(Math.abs(proj/exp-1)*100)}%:</b> ${L==='nfl'?'mostly the typical-game weighting: the model leans half on his median game, so a few huge games don’t drag the number up':'smaller pieces not listed here (how strongly each matchup counts and a pull toward his long-run rate)'}. Together they moved it from ${f1(exp)} to ${f1(proj)}.</li>`:''}</ul>`)}
+  else out.push(`<h5>How the ${f1(proj)} was built</h5><p class="fine">Detailed pieces aren’t available for this one. The projection blends his last 5, this season and last season, then adjusts for the matchup, home/away and rest.</p>`);
+  // recent form
+  if(vals.length)out.push(`<h5>Last ${vals.length} games vs the ${line} line</h5><div class="wchips">${l10.map((g,i)=>{const v=vals[i],ok=side==='over'?v>line:v<line,op=D.teams[g[2]];return `<span class="wc ${v>line?'up':v<line?'dn':''}" title="${esc(D.games[g[0]][0])}${op?' vs '+esc(op.a):''}">${fv(v)}</span>`}).join('')}</div>
+    <p class="fine">${clr} of ${vals.length} landed on the ${side} side. Average ${f1(mean(vals))}, median ${f1([...vals].sort((a,b)=>a-b)[Math.floor(vals.length/2)])}.</p>`);
+  // history vs this opponent (last two seasons)
+  if(o){const vs=prior.filter(g=>g[2]===r[14]&&D.games[g[0]][1]>=D.games[prior.length?prior[prior.length-1][0]:0][1]-1).slice(-5);
+    out.push(`<h5>Against ${esc(o.a)}</h5>${vs.length?`<p class="fine">${vs.map(g=>`${esc(fmtShort(D.games[g[0]][0]))}: <b class="${fn(g)>line?'up':fn(g)<line?'dn':''}">${fv(fn(g))}</b>`).join(' · ')}${vs.length>=2?` — average ${f1(mean(vs.map(fn)))} vs this line`:''}.</p>`:`<p class="fine">No games against them in the last two seasons.</p>`}`)}
+  // range + confidence
+  out.push(`<h5>Range and odds</h5><p class="fine">Most games (20th to 80th percentile) land between <b>${f1(r[3])}</b> and <b>${f1(r[5])}</b>. Taking his last 30 games and scaling them to tonight’s ${f1(proj)}, ${Math.round(x.conf*100)}% finish on the ${side} side of ${line}.${Math.abs(gap)/Math.max(line,1)<.05?` The projection itself was close to the line, so most of the confidence came from how his games are spread out, not from a big projected edge.`:''}</p></div>`);
+  // 2. what happened
+  if(x.res==='pend'){out.push(`<div class="wcol"><h4>Not played yet</h4><p class="fine">This fills in once the box score is in.</p></div>`);return out.join('')}
+  const g=p.g.find(g_=>D.games[g_[0]][0]===r[0]),gb=g?gbFromData(g[0]):null,ex=gb?explain(p,k,proj,gb):null,a=x.a,d=a-line;
+  const lead=x.res==='push'?`Push: he finished exactly on ${line}.`:`${x.res==='hit'?'Hit':'Missed'}: ${fv(a)} ${st}, ${f1(Math.abs(d))} ${d>0?'over':'under'} the line${Math.abs(a-proj)>=.05?` and ${f1(Math.abs(a-proj))} ${a>proj?'above':'below'} our ${f1(proj)}`:''}.`;
+  let fit='';if(ex&&ex.eff&&ex.eff.length===2){const [e1,e2]=ex.eff,big=Math.abs(e1[1])>=Math.abs(e2[1])?e1:e2,small=big===e1?e2:e1,nm=b=>b[0].toLowerCase();
+    if(x.res==='hit')fit=`What we expected held up: the ${side} came through, with ${nm(big)} doing most of the work (${big[1]>=0?'+':''}${f1(big[1])} vs our projection).`;
+    else if(x.res==='miss')fit=`Why it went the other way: ${nm(big)} ${big[1]>=0?'ran well above':'fell well short of'} what we projected (${big[1]>=0?'+':''}${f1(big[1])}), ${Math.abs(small[1])<Math.abs(big[1])/2?`while ${nm(small)} was close to normal`:`and ${nm(small)} ${small[1]>=0?'added':'took away'} ${f1(Math.abs(small[1]))} more`}.`}
+  out.push(`<div class="wcol"><h4 class="${x.res==='hit'?'up':x.res==='miss'?'dn':''}">What happened</h4><p class="wlead">${esc(lead)}</p>${fit?`<p>${esc(fit)}</p>`:''}
+    ${ex?`<ul>${ex.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:'<p class="fine">Box score detail isn’t available for this game.</p>'}
+    ${gb&&o?`<p class="fine"><a href="#g-${L}-${esc(r[15]?o.a:D.teams[p.t].a)}-${esc(r[15]?D.teams[p.t].a:o.a)}-${r[0].replace(/-/g,'')}">Open the full box score</a></p>`:''}</div>`);
+  return out.join('')}
+function picksBox(id,title,flt,empty){const box=$(id);if(!box)return;loadHist(L).then(h=>{const b=$(id);if(!b)return;
+  const xs=allPicks(h).filter(x=>x.conf>=+(PK.conf||TOPMIN_[L])&&flt(x)).sort((a,b)=>b.r[0].localeCompare(a.r[0])||b.conf-a.conf);for(const x of xs)PKX.set(`${x.r[0]}|${x.r[1]}|${x.r[2]}`,x);
+  if(!xs.length){if(empty){b.hidden=false;b.innerHTML=`<h2>${title}</h2><p class="quiet">${empty}</p>`}else b.hidden=true;return}
+  const r=recOf(xs),pn=xs.filter(x=>x.res==='pend').length;b.hidden=false;
+  b.innerHTML=`<h2>${title} <small class="${pcCls(r)}">${r.n?`${r.w}-${r.l} · ${pcTxt(r)}`:''}${pn?`${r.n?' · ':''}${pn} not played yet`:''}</small></h2><div class="pkday">${PKHEAD}${xs.map(pickItem).join('')}</div>
+    <p class="fine">Picks at ${Math.round(+(PK.conf||TOPMIN_[L])*100)}%+ confidence against PrizePicks lines. Hover or tap one for why we made it${xs.some(x=>x.res!=='pend')?' and what happened':''}. <a href="#acc-${L}">All picks →</a></p>`;reveal(b)})}
+function fillWhy(it){const b=it.querySelector('.pkwhy');if(!b||b.dataset.done)return;b.dataset.done=1;const x=PKX.get(it.dataset.pkey);if(!x)return;
+  try{b.innerHTML=pickWhy(x)}catch(e){console.error(e);b.innerHTML='<p class="quiet">Couldn’t build the breakdown for this pick.</p>'}}
+document.addEventListener('mouseover',e=>{const it=e.target.closest('.pkitem');if(it)fillWhy(it)});
+document.addEventListener('focusin',e=>{const it=e.target.closest('.pkitem');if(it)fillWhy(it)});
+document.addEventListener('click',e=>{const it=e.target.closest('.pkrow');if(!it||e.target.closest('a'))return;const p_=it.parentElement;fillWhy(p_);p_.classList.toggle('open')});
+
 function renderAcc(){
   setTheme(LEAGUE_COL[L]);
-  $('accView').innerHTML=`<div class="band hero">${heroArt()}<div class="wrap"><h1>How accurate are the projections?</h1><p id="accIntro">Loading the record…</p></div></div><div id="accBody"></div>`;
+  $('accView').innerHTML=`<div class="band hero">${heroArt()}<div class="wrap"><h1>Our picks: hits and misses</h1><p id="accIntro">Every pick graded against the PrizePicks line saved before the game.</p></div></div><div id="accBody"></div>`;
   loadHist(L).then(()=>{if(VIEW==='acc')renderAccBody()});
 }
 // grading against real prop lines (saved hourly before each game; never used by the model)
@@ -2231,8 +2376,8 @@ function leanSec(rows){
     ${kpi(`${f1(m1)} <small class="mutd">vs ${f1(m0)}</small>`,'typical miss (lean vs standard)',T('Typical miss',['Lean',f1(m1),m1<=m0?'up':'dn'],['Standard',f1(m0)],'~The lean is built for direction, not for the smallest average miss, so expect it to be about even here or slightly worse.'))}
   </div></section>`;
 }
-function renderAccBody(){
-  const c=cfg(),box=$('accBody'),h=HIST[L];if(!h||!box)return;
+function renderAdvBody(){
+  const c=cfg(),box=$('advBody'),h=HIST[L];if(!h||!box)return;
   {const G=gradeAll(h),rows=accFilter(G.out);
     const keys=[...new Set(G.out.map(x=>x.r[2]))],poss=[...new Set(G.out.map(x=>x.r[16]))].filter(Boolean).sort();
     const nLive=G.out.filter(x=>x.r[13]===1).length;
@@ -2249,7 +2394,7 @@ function renderAccBody(){
       return `<tr><td>${esc(r[0].slice(5))}</td><td>${p?playerLink(p,esc(p.n)):''}<small class="mutd"> ${esc(r[16]||'')}${r[13]===0?' · bt':''}</small></td><td>${esc(statName(r[2]))}</td><td class="mutd">${f1(r[3])}</td><td><b>${f1(r[4])}</b></td><td class="mutd">${f1(r[5])}</td><td class="tcx ${a>r[4]?'up':'dn'}">${fv(a)}</td><td class="mutd">${f1(r[6])}</td><td><span class="mu-chip ${t==='strong'?'good':t==='tough'?'bad':'mut'}">${t==='strong'?'Strong':t==='tough'?'Tough':'Neutral'}</span>${r[9]&&r[10]?' <span class="mu-chip acc">Fav</span>':''}</td><td>${inb?'<span class="mutd">in range</span>':a>r[5]?'<span class="up">above upside</span>':'<span class="dn">below floor</span>'}</td></tr>`}).join('');
     const kpi=(big,lbl,tip,cls='')=>`<div class="kpi" tabindex="0" data-tip="${esc(tip)}"><b class="${cls}">${big}</b><small>${lbl}</small></div>`;
     const roleLbl=L==='nba'?'Regulars (20+ min)':'Starters';
-    $('accIntro').textContent=`Every projection is saved before the game and graded against the real box score. ${nLive?`${nLive} live projections graded so far, plus`:'Live tracking just started, so for now this mostly shows'} a back-test of this season: what the current model would have said before each game using only earlier games.`;
+    if(0)$('accIntro').textContent=`Every projection is saved before the game and graded against the real box score. ${nLive?`${nLive} live projections graded so far, plus`:'Live tracking just started, so for now this mostly shows'} a back-test of this season: what the current model would have said before each game using only earlier games.`;
     box.innerHTML=`<div class="hwrap"><section class="blk rv"><div class="accf">
       ${accChips('src',[['all','Live + back-test'],['live','Live only'],['bt','Back-test']])}
       ${accChips('per',[['season','Whole season'],['30','Last 30 days'],['7','Last 7 days']])}
@@ -2278,7 +2423,10 @@ function renderAccBody(){
     reveal(box);
   }
 }
-$('accView').addEventListener('change',e=>{const b=e.target.closest('[data-accs]');if(!b)return;ACC[b.dataset.accs]=b.value;try{localStorage.setItem('pgl-acc',JSON.stringify(ACC))}catch(_){}renderAccBody();for(const el of $('accBody').querySelectorAll('.rv'))el.classList.add('on')});
+$('accView').addEventListener('change',e=>{const k=e.target.closest('[data-pk]');if(k){PK[k.dataset.pk]=k.value;try{localStorage.setItem('pgl-pk',JSON.stringify(PK))}catch(_){}paintPicks();return}
+  const b=e.target.closest('[data-accs]');if(!b)return;ACC[b.dataset.accs]=b.value;try{localStorage.setItem('pgl-acc',JSON.stringify(ACC))}catch(_){}renderAdvBody();for(const el of $('advBody').querySelectorAll('.rv'))el.classList.add('on')});
+$('accView').addEventListener('click',e=>{const b=e.target.closest('[data-pkset]');if(!b)return;e.preventDefault();const [k,v]=b.dataset.pkset.split('=');PK[k]=PK[k]===v&&k==='day'?'all':v;try{localStorage.setItem('pgl-pk',JSON.stringify(PK))}catch(_){}paintPicks()});
+$('accView').addEventListener('toggle',e=>{if(e.target.id==='advD'&&e.target.open&&!$('advBody').innerHTML)renderAdvBody()},true);
 
 // ---------------- hit-rate board + consistency
 const LINES=()=>((saved.lines||(saved.lines={}))[L]||(saved.lines[L]={}));

@@ -565,6 +565,13 @@ html{scroll-behavior:smooth}
 .qchip.warn{background:color-mix(in oklab,#f5a623 22%,transparent);color:#b26a00;cursor:help}
 .conf{position:relative;display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;font:800 13px Barlow,sans-serif;background:conic-gradient(var(--acc) calc(var(--c)*1%),var(--soft) 0);}
 .conf::before{content:'';position:absolute;inset:4px;border-radius:50%;background:var(--card)}.conf{isolation:isolate}.conf::before{z-index:-1}
+.resbox{border:2px solid var(--line)}.resh{display:flex;align-items:center;gap:24px;flex-wrap:wrap}.resh small{font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-size:12px}
+.resbig{display:flex;align-items:baseline;gap:14px}.resbig b{font:800 54px/1 "Barlow Condensed",sans-serif}.resbig span{font:800 30px/1 "Barlow Condensed",sans-serif}.resbig .up{color:var(--good)}.resbig .dn{color:var(--bad)}
+.resh p{margin:6px 0 0;color:var(--mut);font-size:14px}.resh p b{color:var(--ink)}
+.rdots{display:flex;flex-wrap:wrap;gap:5px;max-width:420px;margin-left:auto}.rd{width:14px;height:14px;border-radius:4px;cursor:help;animation:foldIn .4s var(--ease) both}.rd.w{background:var(--good)}.rd.l{background:var(--bad)}
+.resl summary{cursor:pointer;font-weight:700;color:var(--acc);margin-top:12px}.rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:4px 18px;margin-top:8px}
+.rrow{display:flex;align-items:center;gap:8px;font-size:14px;padding:4px 0;border-bottom:1px solid var(--line)}.rrow a{text-decoration:none;font-weight:600}.rrow .rc{color:var(--mut)}.rrow b{margin-left:auto}.rrow .rm{font-weight:800;width:14px}.rrow.w .rm,.rrow.w b{color:var(--good)}.rrow.l .rm,.rrow.l b{color:var(--bad)}
+@media(max-width:640px){.rdots{margin-left:0}.resbig b{font-size:44px}}
 </style>
 </head>
 <body>
@@ -1507,6 +1514,27 @@ function paintTop(){const box=$('topBox');if(!box||VIEW!=='home')return;const ps
   const day=p.dataset.date;box.hidden=false;box.querySelector('.tcbody').innerHTML='<p class="quiet">Loading lines…</p>';box.querySelector('.tcday').textContent=p.dataset.lbl;
   loadHist(L).then(h=>{if(VIEW!=='home')return;box.querySelector('.tcbody').innerHTML=topCallsHtml(day,h.lines||{})})}
 
+
+// ---------------- last night's Top calls, graded against the PrizePicks line
+function topGraded(h){const L_=h.lines||{},out=[];
+  for(const x of gradeAll(h).out){const r=x.r;if(r[13]!==1||!r[20])continue;const l=L_[`${r[0]}|${r[1]}|${r[2]}|pp`];if(!l||x.a===l[4])continue;
+    const po=pOverQ(r[20],l[4]),side=po>=.5?'over':'under';if(Math.max(po,1-po)<TOPMIN_[L]||!topOk(side,r[12]))continue;
+    out.push({...x,line:l[4],side,conf:Math.max(po,1-po),win:(x.a>l[4])===(side==='over')})}
+  return out}
+function paintResults(){const box=$('resBox');if(!box)return;loadHist(L).then(h=>{if(VIEW!=='home')return;const all=topGraded(h);if(!all.length){box.hidden=true;return}
+  const day=all.map(x=>x.r[0]).sort().pop(),xs=all.filter(x=>x.r[0]===day).sort((a,b)=>(b.win-a.win)||(b.conf-a.conf)),w=xs.filter(x=>x.win).length,l=xs.length-w,pc=Math.round(w/xs.length*100);
+  const ov=xs.filter(x=>x.side==='over'),un=xs.filter(x=>x.side==='under'),rec=g=>`${g.filter(x=>x.win).length}-${g.filter(x=>!x.win).length}`;
+  const tw=all.filter(x=>x.win).length,tp=Math.round(tw/all.length*100),days=new Set(all.map(x=>x.r[0])).size;
+  const cls=pc>=60?'up':pc<52?'dn':'';
+  const dots=xs.map(x=>`<i class="rd ${x.win?'w':'l'}" tabindex="0" data-tip="${esc(T(`${x.p?x.p.n:''}: ${x.side.toUpperCase()} ${x.line} ${statName(x.r[2])}`,['Result',`${fv(x.a)} · ${x.win?'hit':'missed'}`,x.win?'up':'dn'],['Our odds',Math.round(x.conf*100)+'%'],['Projection',f1(x.r[4])]))}"></i>`).join('');
+  const list=xs.map(x=>`<div class="rrow ${x.win?'w':'l'}"><span class="rm">${x.win?'✓':'✗'}</span>${x.p?playerLink(x.p,esc(x.p.n)):''}<span class="rc">${x.side==='over'?'O':'U'} ${x.line} ${esc(statName(x.r[2]))}</span><b>${fv(x.a)}</b></div>`).join('');
+  box.hidden=false;box.innerHTML=`<div class="resh"><div><small>Top calls · ${esc(fmtDay(day+'T12:00:00'))}</small><div class="resbig"><b class="${cls}">${w}-${l}</b><span class="${cls}">${pc}%</span></div>
+      <p>Overs ${rec(ov)} · Unders ${rec(un)} · Since tracking began: <b>${tw}-${all.length-tw} (${tp}%)</b> over ${days} day${days>1?'s':''}</p></div>
+    <div class="rdots">${dots}</div></div>
+    <details class="resl"><summary>See every call</summary><div class="rlist">${list}</div></details>
+    <p class="fine">Graded against each player's PrizePicks line saved before tip-off. Break-even is about 55% per leg for 3-leg 6x parlays.</p>`;
+  reveal(box)})}
+
 // ---------------- hover / tap commentary
 const tipEl=document.createElement('div');tipEl.className='tip';tipEl.setAttribute('role','tooltip');document.body.appendChild(tipEl);
 let tipFor=null;
@@ -1941,12 +1969,12 @@ function renderHome(){
   const top=spots[0],nextG=games[0];
   const strip=`<div class="hstrip"><div><b>${games.length}</b><small>upcoming game${games.length===1?'':'s'}</small></div>${nextG?`<a href="#${gameKey(nextG)}"><b>${esc(until(nextG[0])||fmtTime(nextG[0]))}</b><small>next: ${esc(D.teams[nextG[2]].a)} @ ${esc(D.teams[nextG[1]].a)}</small></a>`:''}${top?`<a href="#p-${L}-${encodeURIComponent(top[0].id)}"><b>+${Math.round(top[1].best.edge*100)}%</b><small>top spot: ${esc(top[0].n)}</small></a>`:''}<div><b>${sp.length}</b><small>starred</small></div></div>`;
   $('homeView').innerHTML=`<div class="band hero">${heroArt()}<div class="wrap"><h1>${c.name} ${L==='nba'?'slate':'this week'}</h1><p>${esc(c.thru(D))}</p>${strip}</div></div>
-  <div class="hwrap">${forYou()}<section class="blk" id="dayBox">${dayHtml}</section>
+  <div class="hwrap">${forYou()}<section class="blk rv resbox" id="resBox" hidden></section><section class="blk" id="dayBox">${dayHtml}</section>
   <section class="blk rv" id="topBox" hidden><h2>Top calls <small class="tcday"></small></h2><p class="sub">Every PrizePicks line for the selected day where the model leans ${Math.round(TOPMIN_[L]*100)}% or more to one side. The % comes from his last 30 games rescaled to tonight's projection: the share of them that land over (or under) the line. In the back-test against a stand-in line, NBA calls at 65%+ were right about 68% of the time and NFL calls at 70%+ about 65%. Real PrizePicks lines are sharper, so expect less; a "check news" tag means the line is far from his norm and may reflect news the model hasn't seen. Results are tracked on the Accuracy page.</p><div class="tcbody"></div></section>
   <div class="hcols2"><section class="blk rv"><h2>History spots</h2><p class="sub">Players who've faced tonight's opponent ${L==='nba'?'2+ times in the last year':'2+ times in the last two years'}, averaged 10%+ above tonight's projection against them, and beat it in most of those games. The small numbers are those games, newest last.</p><div class="lst">${histHtml}</div>${hs.length>6?`<button class="chip more" data-more>Show all ${hs.length}</button>`:''}</section>
   <section class="blk rv"><h2>Favorable spots</h2><p class="sub">Ranked by situational edge: how much the matchup, home or away, rest and recent form push a stat above his normal level. Hover the chips and numbers for the why.</p><div class="lst">${favHtml}</div>${spots.length>6?`<button class="chip more" data-more>Show all ${spots.length}</button>`:''}</section></div>
   <section class="blk rv"><h2>Starred</h2><p class="sub">Your followed ${c.name} players and their projections for the next game.</p>${starHtml}</section></div>`;
-  showDay(HDAY[L]||0,0);liveKick();
+  showDay(HDAY[L]||0,0);liveKick();paintResults();
 }
 const HDAY={};
 function showDay(i,dir){const ps=[...$('homeView').querySelectorAll('.dpanel')];if(!ps.length)return;i=Math.max(0,Math.min(ps.length-1,i));HDAY[L]=i;

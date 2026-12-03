@@ -103,6 +103,79 @@ def defense_vs_position(players, team_count, games, cur_season, buckets, stats):
     return out
 
 
+
+# ---------------------------------------------------------------- NBA gap-fill from ESPN
+def espn_nba_gap(box, sch, season):
+    """hoopR posts box scores once a day and is sometimes late. Pull any finished games it is
+    missing (dates after its last box score, up to yesterday) straight from ESPN's summary API."""
+    have = set(box.game_id.astype(int))
+    last = box[box.season == season].game_date.max() if (box.season == season).any() else None
+    yday = dt.datetime.now(ET).date() - dt.timedelta(days=1)
+    if sch is None or last is None:
+        return None, set()
+    s = sch.copy()
+    s["_d"] = pd.to_datetime(s.game_date).dt.date
+    todo = s[(s._d > last) & (s._d <= yday) & ~s.game_id.astype(int).isin(have)]
+    rows, done = [], set()
+    for g in todo.itertuples():
+        gid = int(g.game_id)
+        try:
+            req = urllib.request.Request(f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event={gid}",
+                                         headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                js = json.load(r)
+        except Exception as e:  # noqa: BLE001
+            print(f"  espn gap: {gid} failed ({e})")
+            continue
+        comp = ((js.get("header") or {}).get("competitions") or [{}])[0]
+        if not ((comp.get("status") or {}).get("type") or {}).get("completed"):
+            continue
+        sides = {}
+        for c in comp.get("competitors") or []:
+            sides[int(c["team"]["id"])] = {"home": c.get("homeAway") == "home", "score": num(c.get("score")), "win": bool(c.get("winner"))}
+        if len(sides) != 2:
+            continue
+        when = pd.Timestamp(comp.get("date") or g.date).tz_convert(ET)
+        stype = int(((js.get("header") or {}).get("season") or {}).get("type") or 2)
+        for tp in (js.get("boxscore") or {}).get("players") or []:
+            tid = int(tp["team"]["id"])
+            opp = [t for t in sides if t != tid]
+            if not opp:
+                continue
+            opp = opp[0]
+            for cat in tp.get("statistics") or []:
+                lab = [str(x).upper() for x in (cat.get("labels") or cat.get("names") or [])]
+                for a in cat.get("athletes") or []:
+                    ath, st = a.get("athlete") or {}, a.get("stats") or []
+                    v = lambda k: st[lab.index(k)] if k in lab and lab.index(k) < len(st) else None  # noqa: E731
+                    def split(k):
+                        x = v(k)
+                        if x is None or "-" not in str(x):
+                            return 0, 0
+                        m, t = str(x).split("-", 1)
+                        return num(m), num(t)
+                    fgm, fga = split("FG")
+                    tpm, tpa = split("3PT")
+                    ftm, fta = split("FT")
+                    dnp = bool(a.get("didNotPlay")) or not st
+                    rows.append({
+                        "game_id": gid, "season": season, "season_type": stype, "game_date": when.date(),
+                        "game_date_time": when, "athlete_id": int(ath["id"]), "athlete_display_name": ath.get("displayName", ""),
+                        "athlete_position_abbreviation": (ath.get("position") or {}).get("abbreviation", ""),
+                        "athlete_jersey": str(ath.get("jersey") or ""), "team_id": tid, "opponent_team_id": opp,
+                        "home_away": "home" if sides[tid]["home"] else "away", "team_winner": sides[tid]["win"],
+                        "team_score": sides[tid]["score"], "opponent_team_score": sides[opp]["score"], "did_not_play": dnp,
+                        "minutes": None if dnp else num(v("MIN")), "points": num(v("PTS")), "rebounds": num(v("REB")),
+                        "offensive_rebounds": num(v("OREB")), "assists": num(v("AST")), "steals": num(v("STL")),
+                        "blocks": num(v("BLK")), "turnovers": num(v("TO")), "field_goals_made": fgm, "field_goals_attempted": fga,
+                        "three_point_field_goals_made": tpm, "three_point_field_goals_attempted": tpa,
+                        "free_throws_made": ftm, "free_throws_attempted": fta, "fouls": num(v("PF")),
+                        "plus_minus": str(v("+/-") or 0),
+                    })
+        done.add(gid)
+    print(f"nba: ESPN gap-fill added {len(done)} games after {last}")
+    return (pd.DataFrame(rows) if rows else None), done
+
 # ---------------------------------------------------------------- NBA
 def build_nba():
     raw = "https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-data/main/nba"
@@ -122,6 +195,13 @@ def build_nba():
                                  for y in range(season - SEASONS + 1, season)) if b is not None]
     box = pd.concat(boxes, ignore_index=True)
     box = box[box.season_type.isin([2, 3, 5])]
+    espn_done = set()
+    try:
+        extra, espn_done = espn_nba_gap(box, sch, season)
+        if extra is not None and len(extra):
+            box = pd.concat([box, extra], ignore_index=True)
+    except Exception as e:  # noqa: BLE001  never let the gap-fill break the build
+        print(f"nba: ESPN gap-fill skipped ({e})")
     ros = f(f"rosters/parquet/rosters_{season}.parquet")
 
     teams = {}
@@ -180,7 +260,7 @@ def build_nba():
           ("3PM", lambda r: r[c["3PM"]]), ("PRA", lambda r: r[c["PTS"]] + r[c["REB"]] + r[c["AST"]])]
     dvp = defense_vs_position(players, len(ids), games_out, season, ["G", "F", "C"], {"G": st, "F": st, "C": st})
 
-    up = sch[sch.status_type_completed == False].sort_values("date")  # noqa: E712
+    up = sch[(sch.status_type_completed == False) & ~sch.game_id.astype(int).isin(espn_done)].sort_values("date")  # noqa: E712
     sched = [[str(r.date), tix[int(r.home_id)], tix[int(r.away_id)]] for r in up.itertuples()
              if int(r.home_id) in tix and int(r.away_id) in tix]
     through = str(curbox.game_date.max()) if len(curbox) else str(box.game_date.max())

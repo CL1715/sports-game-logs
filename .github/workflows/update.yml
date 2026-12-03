@@ -58,7 +58,8 @@ jobs:
             echo "No new games."
           else
             git commit -m "Update box scores ($(date -u +%F))"
-            git push
+            # another run may have pushed while this one worked: replay on top, keeping this run's fresher data
+            for i in 1 2 3; do git push && break; git pull --rebase -X theirs --no-edit origin main; done
           fi
 
       - uses: actions/configure-pages@v5

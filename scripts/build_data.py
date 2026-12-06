@@ -366,7 +366,11 @@ def build_nfl():
         "RB": [("RYD", g("RYD")), ("REC", g("REC")), ("RECYD", g("RECYD")), ("FPTS", g("FPTS"))],
         "WR": rec, "TE": rec})
 
-    up = sch[sch.result.isna() & (sch.season == season)].sort_values(["gameday", "gametime"])
+    # keep a game on the schedule until its box score is in: nflverse fills in the final score within hours
+    # but posts player stats much later, and a game in neither list would vanish from the site (with its lines)
+    recent = pd.to_datetime(sch.gameday).dt.date >= dt.datetime.now(ET).date() - dt.timedelta(days=4)
+    up = sch[(sch.season == season) & (sch.result.isna() | (recent & ~sch.game_id.isin(set(st.game_id))))]
+    up = up.sort_values(["gameday", "gametime"])
     sched = []
     for r in up.itertuples():
         if r.home_team not in tix or r.away_team not in tix:

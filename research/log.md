@@ -687,3 +687,56 @@ Graded picks at 55%+: 35-29 that day. Tested against 20,267 past projections (4,
 - Cooper Flagg UNDER 6.5 REB (55%, proj 6.6, actual 7): volatility
 - Max Christie OVER 5.5 PTS (55%, proj 7.4, actual 3): no stable stat pointed the other way
 
+## 2026-12-05
+
+Graded picks at 55%+: 41-37 that day. Tested against 20,466 past projections (5,088 live, the rest replayed) and 1,373 graded PrizePicks picks.
+
+**Candidates that pass every check** (same direction early, mid and late season; lower error on held-out games; our side lost more than it won when the stat disagreed with it):
+- None today.
+
+**Stable stats that would have flagged that day's misses** (count of misses flagged):
+- volatility on REB: 5 miss(es) (does not pass every check yet)
+- fg_pct_luck on REB: 1 miss(es) (does not pass every check yet)
+- minutes_trend on REB: 1 miss(es) (does not pass every check yet)
+- minutes_trend on PRA: 1 miss(es) (does not pass every check yet)
+- volatility on AST: 1 miss(es) (does not pass every check yet)
+
+**Each miss:**
+- Sam Hauser OVER 1.5 3PM (84%, proj 2.3, actual 0): no stable stat pointed the other way
+- Duncan Robinson OVER 2.5 3PM (76%, proj 3.5, actual 1): no stable stat pointed the other way
+- Paul Reed OVER 17.5 PRA (75%, proj 21.2, actual 5): no stable stat pointed the other way
+- Kris Murray UNDER 12.5 PRA (72%, proj 10.1, actual 20): minutes_trend
+- Duncan Robinson OVER 12.5 PTS (71%, proj 15.2, actual 10): no stable stat pointed the other way
+- Kris Murray UNDER 4.5 REB (70%, proj 3.3, actual 7): minutes_trend, volatility
+- Paul Reed OVER 6.0 REB (69%, proj 7.3, actual 1): no stable stat pointed the other way
+- Sam Hauser OVER 6.0 PTS (69%, proj 8.2, actual 2): no stable stat pointed the other way
+- Kris Murray UNDER 7.0 PTS (67%, proj 5.4, actual 9): no stable stat pointed the other way
+- Duncan Robinson OVER 16.5 PRA (67%, proj 19.5, actual 14): no stable stat pointed the other way
+- Isaiah Stewart UNDER 4.5 REB (67%, proj 3.9, actual 7): volatility
+- Neemias Queta OVER 18.5 PRA (66%, proj 21.6, actual 18): no stable stat pointed the other way
+- Paul George OVER 2.5 3PM (65%, proj 3.2, actual 0): no stable stat pointed the other way
+- Jayson Tatum UNDER 25.5 PTS (65%, proj 26.1, actual 27): no stable stat pointed the other way
+- Taylor Hendricks UNDER 4.5 REB (64%, proj 3.9, actual 5): volatility
+- Scoot Henderson UNDER 1.5 3PM (63%, proj 1.7, actual 3): no stable stat pointed the other way
+- Jayson Tatum OVER 6.5 AST (63%, proj 6.7, actual 6): no stable stat pointed the other way
+- Sam Hauser OVER 2.5 REB (63%, proj 3.1, actual 2): no stable stat pointed the other way
+- Toumani Camara UNDER 1.5 AST (63%, proj 1.7, actual 3): volatility
+- Paul Reed OVER 9.5 PTS (63%, proj 11.9, actual 2): no stable stat pointed the other way
+- Robert Williams III OVER 5.5 PTS (62%, proj 6.6, actual 0): no stable stat pointed the other way
+- Donovan Clingan OVER 12.5 REB (61%, proj 12.4, actual 6): no stable stat pointed the other way
+- Mitchell Robinson OVER 6.0 REB (61%, proj 6.7, actual 5): no stable stat pointed the other way
+- Robert Williams III UNDER 6.5 REB (60%, proj 6.3, actual 10): fg_pct_luck, volatility
+- Jaylen Wells OVER 9.5 PTS (60%, proj 10.7, actual 9): no stable stat pointed the other way
+- Ausar Thompson UNDER 7.5 REB (60%, proj 7.4, actual 13): volatility
+- Sam Hauser OVER 10.5 PRA (60%, proj 12.5, actual 4): no stable stat pointed the other way
+- Mitchell Robinson OVER 11.5 PRA (60%, proj 12.4, actual 9): no stable stat pointed the other way
+- Ausar Thompson UNDER 23.5 PRA (59%, proj 23.0, actual 41): no stable stat pointed the other way
+- Ja Morant UNDER 19.5 PTS (59%, proj 17.6, actual 26): no stable stat pointed the other way
+- Jayson Tatum OVER 40.5 PRA (58%, proj 41.6, actual 39): no stable stat pointed the other way
+- Ty Jerome OVER 4.0 AST (58%, proj 4.9, actual 3): no stable stat pointed the other way
+- Paul George OVER 17.5 PTS (57%, proj 19.5, actual 16): no stable stat pointed the other way
+- Daniss Jenkins UNDER 23.5 PRA (57%, proj 21.2, actual 27): no stable stat pointed the other way
+- Isaiah Joe UNDER 21.5 PRA (56%, proj 20.4, actual 22): no stable stat pointed the other way
+- Neemias Queta OVER 7.0 REB (56%, proj 8.6, actual 6): no stable stat pointed the other way
+- Isaiah Joe UNDER 15.5 PTS (56%, proj 15.3, actual 21): no stable stat pointed the other way
+

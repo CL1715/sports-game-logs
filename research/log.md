@@ -930,3 +930,50 @@ Graded picks at 55%+: 73-56 that day. Tested against 21,459 past projections (6,
 - Bam Adebayo OVER 20.5 PTS (56%, proj 20.4, actual 20): no stable stat pointed the other way
 - Danny Wolf UNDER 17.5 PRA (55%, proj 16.0, actual 36): opp_pace
 
+## 2026-12-08
+
+Graded picks at 55%+: 40-33 that day. Tested against 21,643 past projections (6,265 live, the rest replayed) and 1,801 graded PrizePicks picks.
+
+**Candidates that pass every check** (same direction early, mid and late season; lower error on held-out games; our side lost more than it won when the stat disagreed with it):
+- None today.
+
+**Stable stats that would have flagged that day's misses** (count of misses flagged):
+- volatility on REB: 3 miss(es) (does not pass every check yet)
+- opp_pace on PRA: 1 miss(es) (does not pass every check yet)
+- volatility on AST: 1 miss(es) (does not pass every check yet)
+
+**Each miss:**
+- Sam Hauser OVER 5.5 PTS (81%, proj 7.5, actual 3): no stable stat pointed the other way
+- Sam Hauser OVER 1.5 3PM (75%, proj 2.2, actual 1): no stable stat pointed the other way
+- Baylor Scheierman OVER 2.5 REB (74%, proj 3.3, actual 2): no stable stat pointed the other way
+- Zuby Ejiofor OVER 3.5 REB (70%, proj 3.9, actual 1): no stable stat pointed the other way
+- Stephon Castle OVER 5.0 REB (70%, proj 5.6, actual 4): no stable stat pointed the other way
+- Sam Hauser OVER 9.5 PRA (69%, proj 11.5, actual 6): no stable stat pointed the other way
+- Keldon Johnson OVER 12.5 PRA (69%, proj 15.0, actual 9): no stable stat pointed the other way
+- Jalen Johnson OVER 36.5 PRA (66%, proj 39.3, actual 25): no stable stat pointed the other way
+- Neemias Queta OVER 18.5 PRA (66%, proj 21.4, actual 17): no stable stat pointed the other way
+- Kingston Flemings UNDER 0.5 3PM (66%, proj 0.5, actual 1): no stable stat pointed the other way
+- Jaylen Wells OVER 1.5 3PM (65%, proj 1.9, actual 1): no stable stat pointed the other way
+- Jalen Johnson OVER 9.5 REB (64%, proj 10.3, actual 7): no stable stat pointed the other way
+- Stephon Castle OVER 29.5 PRA (64%, proj 31.1, actual 28): no stable stat pointed the other way
+- Isaiah Stewart UNDER 4.5 REB (64%, proj 4.3, actual 6): volatility
+- Jayson Tatum UNDER 25.5 PTS (64%, proj 26.0, actual 33): no stable stat pointed the other way
+- Dylan Harper OVER 4.5 REB (62%, proj 5.0, actual 1): no stable stat pointed the other way
+- Keldon Johnson OVER 7.0 PTS (62%, proj 8.5, actual 6): no stable stat pointed the other way
+- Sam Hauser OVER 2.5 REB (61%, proj 2.9, actual 2): no stable stat pointed the other way
+- Devin Vassell OVER 3.5 REB (61%, proj 3.9, actual 3): no stable stat pointed the other way
+- Taylor Hendricks UNDER 4.0 REB (61%, proj 3.8, actual 7): volatility
+- Cam Spencer UNDER 14.5 PTS (60%, proj 14.2, actual 15): no stable stat pointed the other way
+- Keldon Johnson OVER 4.0 REB (59%, proj 4.7, actual 2): no stable stat pointed the other way
+- Jaylen Wells OVER 14.5 PRA (59%, proj 15.8, actual 12): no stable stat pointed the other way
+- Jayson Tatum UNDER 8.0 REB (58%, proj 8.3, actual 10): volatility
+- Jalen Johnson OVER 20.5 PTS (58%, proj 22.2, actual 14): no stable stat pointed the other way
+- Neemias Queta OVER 9.5 PTS (57%, proj 11.4, actual 8): no stable stat pointed the other way
+- De'Aaron Fox UNDER 23.5 PRA (57%, proj 23.3, actual 24): opp_pace
+- Baylor Scheierman OVER 8.5 PRA (57%, proj 10.1, actual 6): no stable stat pointed the other way
+- De'Aaron Fox UNDER 5.5 AST (56%, proj 5.7, actual 7): volatility
+- Nickeil Alexander-Walker UNDER 19.5 PTS (56%, proj 19.1, actual 20): no stable stat pointed the other way
+- Dylan Harper OVER 18.5 PTS (55%, proj 19.0, actual 5): no stable stat pointed the other way
+- Julian Champagnie OVER 9.0 PTS (55%, proj 10.8, actual 6): no stable stat pointed the other way
+- Isaiah Stewart OVER 9.5 PTS (55%, proj 10.6, actual 8): no stable stat pointed the other way
+

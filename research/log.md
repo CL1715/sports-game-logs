@@ -1193,3 +1193,33 @@ Graded picks at 55%+: 209-197 that day. Tested against 22,816 past projections (
 - Bilal Coulibaly OVER 3.5 REB (55%, proj 4.0, actual 2): no stable stat pointed the other way
 - Miles Bridges OVER 6.5 REB (55%, proj 6.8, actual 3): no stable stat pointed the other way
 
+## 2026-12-11
+
+Graded picks at 55%+: 21-16 that day. Tested against 22,905 past projections (7,527 live, the rest replayed) and 2,244 graded PrizePicks picks.
+
+**Candidates that pass every check** (same direction early, mid and late season; lower error on held-out games; our side lost more than it won when the stat disagreed with it):
+- None today.
+
+**Stable stats that would have flagged that day's misses** (count of misses flagged):
+- rest_days on AST: 2 miss(es) (does not pass every check yet)
+- volatility on REB: 1 miss(es) (does not pass every check yet)
+- volatility on AST: 1 miss(es) (does not pass every check yet)
+
+**Each miss:**
+- Dylan Harper UNDER 4.0 AST (74%, proj 3.4, actual 7): volatility
+- Sam Hauser OVER 1.5 3PM (73%, proj 1.9, actual 0): no stable stat pointed the other way
+- Payton Pritchard OVER 4.0 AST (72%, proj 4.6, actual 2): rest_days
+- Julian Champagnie OVER 16.0 PRA (66%, proj 19.2, actual 13): no stable stat pointed the other way
+- Devin Vassell UNDER 4.0 REB (64%, proj 3.9, actual 6): volatility
+- Payton Pritchard OVER 20.5 PRA (62%, proj 22.5, actual 10): no stable stat pointed the other way
+- Neemias Queta OVER 18.5 PRA (60%, proj 21.1, actual 15): no stable stat pointed the other way
+- Sam Hauser OVER 5.5 PTS (59%, proj 6.8, actual 2): no stable stat pointed the other way
+- Derrick White OVER 4.5 AST (59%, proj 5.0, actual 2): rest_days
+- Victor Wembanyama OVER 45.5 PRA (59%, proj 49.6, actual 45): no stable stat pointed the other way
+- Mitchell Robinson UNDER 5.5 PTS (58%, proj 5.3, actual 6): no stable stat pointed the other way
+- Julian Champagnie OVER 9.5 PTS (58%, proj 11.8, actual 5): no stable stat pointed the other way
+- Jayson Tatum OVER 39.5 PRA (58%, proj 40.5, actual 39): no stable stat pointed the other way
+- Payton Pritchard OVER 13.5 PTS (56%, proj 14.7, actual 7): no stable stat pointed the other way
+- Jayson Tatum OVER 2.5 3PM (56%, proj 2.9, actual 0): no stable stat pointed the other way
+- Neemias Queta OVER 10.0 PTS (55%, proj 11.4, actual 7): no stable stat pointed the other way
+

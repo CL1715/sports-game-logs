@@ -1652,3 +1652,54 @@ Graded picks at 55%+: 166-174 that day. Tested against 25,108 past projections (
 - Mikal Bridges UNDER 13.5 PTS (55%, proj 13.2, actual 30): no stable stat pointed the other way
 - Morez Johnson Jr. OVER 6.5 PTS (55%, proj 6.6, actual 2): no stable stat pointed the other way
 
+## 2026-12-15
+
+Graded picks at 55%+: 30-34 that day. Tested against 25,283 past projections (9,905 live, the rest replayed) and 3,060 graded PrizePicks picks.
+
+**Candidates that pass every check** (same direction early, mid and late season; lower error on held-out games; our side lost more than it won when the stat disagreed with it):
+- None today.
+
+**Stable stats that would have flagged that day's misses** (count of misses flagged):
+- volatility on REB: 4 miss(es) (does not pass every check yet)
+- volatility on AST: 4 miss(es) (does not pass every check yet)
+- minutes_trend on REB: 3 miss(es) (does not pass every check yet)
+- rest_days on AST: 2 miss(es) (does not pass every check yet)
+- minutes_trend on AST: 1 miss(es) (does not pass every check yet)
+- opp_pace on PRA: 1 miss(es) (does not pass every check yet)
+
+**Each miss:**
+- Jayson Kent UNDER 3.5 REB (86%, proj 1.9, actual 5): minutes_trend, volatility
+- Jayson Kent UNDER 11.5 PRA (84%, proj 6.8, actual 16): opp_pace
+- Jayson Kent UNDER 1.5 3PM (80%, proj 1.2, actual 2): no stable stat pointed the other way
+- Jayson Kent UNDER 6.5 PTS (80%, proj 4.6, actual 10): no stable stat pointed the other way
+- Peyton Watson OVER 4.0 REB (72%, proj 4.8, actual 2): no stable stat pointed the other way
+- Ja Morant UNDER 3.0 REB (71%, proj 3.0, actual 7): minutes_trend, volatility
+- Toumani Camara OVER 4.5 REB (70%, proj 5.1, actual 4): no stable stat pointed the other way
+- Deni Avdija OVER 40.5 PRA (68%, proj 42.0, actual 34): no stable stat pointed the other way
+- Sidy Cissoko UNDER 8.0 PTS (66%, proj 7.8, actual 9): no stable stat pointed the other way
+- Trevon Brazile UNDER 4.5 REB (65%, proj 4.3, actual 5): minutes_trend, volatility
+- Deni Avdija OVER 25.5 PTS (65%, proj 27.1, actual 25): no stable stat pointed the other way
+- Evan Mobley OVER 26.5 PRA (65%, proj 27.9, actual 24): no stable stat pointed the other way
+- Deni Avdija OVER 7.5 REB (64%, proj 8.0, actual 3): no stable stat pointed the other way
+- Peyton Watson OVER 16.5 PRA (64%, proj 19.1, actual 12): no stable stat pointed the other way
+- Jarrett Allen UNDER 1.5 AST (64%, proj 1.7, actual 2): volatility
+- Donovan Mitchell UNDER 4.5 REB (63%, proj 4.6, actual 6): volatility
+- Devin Vassell OVER 19.5 PRA (61%, proj 21.4, actual 18): no stable stat pointed the other way
+- Donovan Mitchell UNDER 4.5 AST (61%, proj 5.1, actual 7): volatility
+- Toumani Camara UNDER 1.5 AST (61%, proj 2.0, actual 2): minutes_trend, volatility
+- Julian Strawther UNDER 1.5 AST (61%, proj 1.6, actual 4): volatility
+- Devin Vassell OVER 4.0 REB (60%, proj 4.4, actual 2): no stable stat pointed the other way
+- Donovan Mitchell OVER 24.5 PTS (59%, proj 27.1, actual 23): no stable stat pointed the other way
+- Evan Mobley OVER 15.5 PTS (59%, proj 16.9, actual 12): no stable stat pointed the other way
+- Donovan Clingan OVER 12.0 REB (58%, proj 12.6, actual 8): no stable stat pointed the other way
+- Nikola Jokic UNDER 24.5 PTS (58%, proj 22.9, actual 30): no stable stat pointed the other way
+- DeMar DeRozan UNDER 10.5 PTS (58%, proj 11.3, actual 17): no stable stat pointed the other way
+- Peyton Watson OVER 10.5 PTS (57%, proj 12.2, actual 10): no stable stat pointed the other way
+- Nikola Jokic OVER 9.0 AST (57%, proj 8.5, actual 6): rest_days
+- Donovan Clingan UNDER 12.5 PTS (56%, proj 12.4, actual 13): no stable stat pointed the other way
+- Toumani Camara OVER 13.5 PTS (56%, proj 14.9, actual 13): no stable stat pointed the other way
+- Christian Braun OVER 18.5 PRA (56%, proj 19.5, actual 17): no stable stat pointed the other way
+- Aaron Gordon OVER 9.5 PTS (56%, proj 10.4, actual 8): no stable stat pointed the other way
+- Jamal Murray OVER 5.0 AST (56%, proj 5.0, actual 2): rest_days
+- Meleek Thomas OVER 2.5 REB (56%, proj 2.7, actual 2): no stable stat pointed the other way
+

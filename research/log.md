@@ -2456,3 +2456,190 @@ Graded picks at 55%+: 137-157 that day. Tested against 28,874 past projections (
 - James Harden OVER 4.5 REB (55%, proj 4.7, actual 4): no stable stat pointed the other way
 - Meleek Thomas OVER 1.5 AST (55%, proj 1.7, actual 0): minutes_trend, rest_days
 
+## 2026-12-21
+
+Graded picks at 55%+: 146-168 that day. Tested against 29,830 past projections (14,452 live, the rest replayed) and 4,752 graded PrizePicks picks.
+
+**Candidates that pass every check** (same direction early, mid and late season; lower error on held-out games; our side lost more than it won when the stat disagreed with it):
+- rest_days on PRA: error −0.9% on held-out games, t=-3.9; picks it disagreed with went 144-145
+
+**Stable stats that would have flagged that day's misses** (count of misses flagged):
+- opp_pace on PRA: 15 miss(es) (does not pass every check yet)
+- rest_days on AST: 12 miss(es) (does not pass every check yet)
+- volatility on REB: 10 miss(es) (does not pass every check yet)
+- minutes_trend on REB: 8 miss(es) (does not pass every check yet)
+- rest_days on PRA: 7 miss(es) (passes all checks)
+- opp_pace on AST: 6 miss(es) (does not pass every check yet)
+- volatility on AST: 6 miss(es) (does not pass every check yet)
+- minutes_trend on PTS: 2 miss(es) (does not pass every check yet)
+
+**Each miss:**
+- Nic Claxton UNDER 6.0 REB (82%, proj 4.8, actual 9): volatility
+- Tobias Harris OVER 5.5 REB (82%, proj 7.3, actual 3): minutes_trend
+- Dylan Harper UNDER 34.5 PRA (81%, proj 29.4, actual 42): opp_pace
+- Deni Avdija OVER 37.5 PRA (80%, proj 40.3, actual 24): no stable stat pointed the other way
+- Dylan Harper UNDER 23.5 PTS (77%, proj 19.7, actual 30): no stable stat pointed the other way
+- Nic Claxton UNDER 17.5 PRA (75%, proj 14.5, actual 29): opp_pace
+- Tre Jones UNDER 0.5 3PM (75%, proj 0.3, actual 1): no stable stat pointed the other way
+- Keon Ellis UNDER 7.5 PTS (75%, proj 4.6, actual 13): no stable stat pointed the other way
+- Keon Ellis UNDER 11.5 PRA (74%, proj 7.7, actual 15): opp_pace
+- Meleek Thomas OVER 1.5 3PM (73%, proj 2.0, actual 1): no stable stat pointed the other way
+- Danny Wolf UNDER 2.5 AST (73%, proj 2.3, actual 3): opp_pace, volatility
+- Jrue Holiday OVER 4.0 REB (73%, proj 4.7, actual 3): no stable stat pointed the other way
+- Domantas Sabonis OVER 11.5 REB (72%, proj 12.7, actual 9): no stable stat pointed the other way
+- VJ Edgecombe OVER 22.5 PRA (72%, proj 25.5, actual 21): rest_days
+- Sidy Cissoko OVER 2.5 REB (72%, proj 3.3, actual 1): minutes_trend
+- Ziaire Williams OVER 6.5 PTS (72%, proj 9.3, actual 5): no stable stat pointed the other way
+- Zion Williamson OVER 30.5 PRA (71%, proj 34.0, actual 11): no stable stat pointed the other way
+- Matas Buzelis UNDER 5.0 REB (71%, proj 4.7, actual 8): volatility
+- Zion Williamson OVER 21.5 PTS (71%, proj 24.3, actual 8): no stable stat pointed the other way
+- Jalen Suggs UNDER 17.0 PTS (71%, proj 14.6, actual 22): no stable stat pointed the other way
+- Zion Williamson OVER 5.5 REB (71%, proj 6.2, actual 3): no stable stat pointed the other way
+- LaMelo Ball UNDER 34.5 PRA (71%, proj 31.6, actual 50): opp_pace
+- Domantas Sabonis OVER 27.5 PRA (70%, proj 32.5, actual 20): no stable stat pointed the other way
+- Egor Demin UNDER 21.5 PRA (70%, proj 17.5, actual 23): opp_pace
+- Zach Edey UNDER 10.5 PTS (70%, proj 9.8, actual 11): no stable stat pointed the other way
+- Egor Demin UNDER 14.5 PTS (70%, proj 11.8, actual 19): no stable stat pointed the other way
+- Jordan Poole UNDER 12.5 PTS (70%, proj 10.9, actual 17): no stable stat pointed the other way
+- Aaron Gordon UNDER 20.5 PRA (70%, proj 18.5, actual 21): opp_pace
+- Dylan Harper UNDER 5.5 AST (69%, proj 4.8, actual 7): opp_pace, volatility
+- Michael Porter Jr. OVER 25.5 PRA (69%, proj 29.8, actual 25): no stable stat pointed the other way
+- Zach LaVine OVER 22.5 PRA (69%, proj 26.2, actual 10): no stable stat pointed the other way
+- Jalen Suggs UNDER 28.5 PRA (69%, proj 25.7, actual 35): opp_pace
+- Nic Claxton UNDER 9.5 PTS (68%, proj 8.2, actual 17): no stable stat pointed the other way
+- Michael Porter Jr. OVER 17.5 PTS (68%, proj 20.7, actual 11): no stable stat pointed the other way
+- Ziaire Williams OVER 10.5 PRA (68%, proj 13.7, actual 9): no stable stat pointed the other way
+- Deni Avdija OVER 7.0 REB (68%, proj 8.0, actual 6): no stable stat pointed the other way
+- Jalen Suggs UNDER 5.5 AST (68%, proj 5.2, actual 11): opp_pace, volatility
+- Quentin Grimes OVER 2.5 AST (67%, proj 3.3, actual 0): rest_days
+- Carter Bryant UNDER 8.5 PTS (67%, proj 6.3, actual 19): minutes_trend
+- Julius Randle OVER 1.5 3PM (67%, proj 2.0, actual 1): no stable stat pointed the other way
+- Jake LaRavia OVER 1.5 AST (67%, proj 2.2, actual 1): rest_days
+- Kentavious Caldwell-Pope OVER 4.5 PTS (67%, proj 6.5, actual 3): no stable stat pointed the other way
+- Zach LaVine OVER 17.5 PTS (67%, proj 19.9, actual 7): no stable stat pointed the other way
+- Dominick Barlow OVER 6.5 PTS (67%, proj 8.6, actual 4): no stable stat pointed the other way
+- Dylan Harper UNDER 1.5 3PM (66%, proj 1.0, actual 2): no stable stat pointed the other way
+- Deni Avdija OVER 24.5 PTS (66%, proj 25.4, actual 12): no stable stat pointed the other way
+- Aaron Gordon UNDER 12.5 PTS (66%, proj 10.8, actual 13): no stable stat pointed the other way
+- Brook Lopez UNDER 1.5 3PM (66%, proj 1.6, actual 4): no stable stat pointed the other way
+- Jalen Suggs OVER 5.0 REB (66%, proj 5.8, actual 2): no stable stat pointed the other way
+- Sam Merrill UNDER 9.5 PTS (65%, proj 8.8, actual 26): no stable stat pointed the other way
+- Darius Acuff Jr. OVER 32.5 PRA (65%, proj 35.6, actual 24): no stable stat pointed the other way
+- Robert Williams III OVER 6.5 REB (65%, proj 7.0, actual 3): no stable stat pointed the other way
+- Stephon Castle OVER 5.0 REB (65%, proj 5.9, actual 3): no stable stat pointed the other way
+- Ja Morant OVER 29.5 PRA (65%, proj 31.4, actual 17): no stable stat pointed the other way
+- Giannis Antetokounmpo UNDER 0.5 3PM (65%, proj 0.5, actual 1): no stable stat pointed the other way
+- Brayden Burries UNDER 15.5 PTS (64%, proj 13.9, actual 18): minutes_trend
+- Jordan Goodwin UNDER 4.5 REB (64%, proj 4.5, actual 6): minutes_trend, volatility
+- Sidy Cissoko OVER 9.5 PRA (64%, proj 11.5, actual 4): no stable stat pointed the other way
+- Dominick Barlow OVER 10.5 PRA (64%, proj 14.1, actual 6): rest_days
+- Noah Clowney UNDER 1.5 AST (64%, proj 1.3, actual 4): opp_pace, volatility
+- Isaac Okoro OVER 1.5 AST (64%, proj 1.8, actual 1): rest_days
+- Sidy Cissoko OVER 0.5 3PM (64%, proj 1.1, actual 0): no stable stat pointed the other way
+- Meleek Thomas OVER 13.0 PRA (64%, proj 14.5, actual 12): no stable stat pointed the other way
+- Dejounte Murray UNDER 14.0 PTS (64%, proj 12.8, actual 18): no stable stat pointed the other way
+- Bobby Portis UNDER 1.5 3PM (64%, proj 1.4, actual 2): no stable stat pointed the other way
+- Kelly Oubre Jr. OVER 17.5 PRA (63%, proj 19.1, actual 14): no stable stat pointed the other way
+- Jaylen Brown OVER 2.5 AST (63%, proj 3.3, actual 2): minutes_trend, rest_days
+- Julius Randle OVER 6.5 REB (63%, proj 7.5, actual 5): no stable stat pointed the other way
+- Kelly Oubre Jr. OVER 13.5 PTS (63%, proj 13.9, actual 11): no stable stat pointed the other way
+- Dean Wade OVER 9.5 PRA (63%, proj 11.4, actual 8): rest_days
+- Sam Merrill UNDER 14.5 PRA (62%, proj 13.7, actual 30): opp_pace
+- Wendell Carter Jr. UNDER 22.5 PRA (62%, proj 22.5, actual 24): opp_pace
+- Wendell Carter Jr. OVER 8.5 REB (62%, proj 9.1, actual 7): minutes_trend
+- Ryan Rollins UNDER 15.5 PTS (62%, proj 15.1, actual 20): no stable stat pointed the other way
+- Isaiah Stewart UNDER 11.5 PTS (62%, proj 10.2, actual 12): no stable stat pointed the other way
+- Jonathan Kuminga OVER 22.5 PRA (62%, proj 23.5, actual 16): rest_days
+- Domantas Sabonis OVER 12.5 PTS (62%, proj 15.3, actual 9): no stable stat pointed the other way
+- Pelle Larsson UNDER 17.5 PRA (62%, proj 17.2, actual 32): opp_pace
+- Stephon Castle UNDER 21.5 PTS (62%, proj 19.8, actual 25): no stable stat pointed the other way
+- Toumani Camara OVER 19.5 PRA (62%, proj 22.2, actual 19): no stable stat pointed the other way
+- Wendell Carter Jr. UNDER 11.5 PTS (62%, proj 11.9, actual 15): no stable stat pointed the other way
+- Grayson Allen UNDER 2.5 3PM (62%, proj 3.0, actual 5): no stable stat pointed the other way
+- Donovan Mitchell UNDER 4.5 AST (62%, proj 5.2, actual 7): opp_pace, volatility
+- LeBron James OVER 6.0 REB (61%, proj 6.6, actual 5): no stable stat pointed the other way
+- Cam Spencer UNDER 2.5 3PM (61%, proj 2.5, actual 3): no stable stat pointed the other way
+- Yves Missi UNDER 5.5 PTS (61%, proj 5.4, actual 7): no stable stat pointed the other way
+- Desmond Bane UNDER 27.5 PRA (61%, proj 26.4, actual 34): opp_pace
+- Jaylen Brown OVER 1.5 3PM (61%, proj 1.6, actual 1): no stable stat pointed the other way
+- Tobias Harris UNDER 13.5 PTS (61%, proj 11.8, actual 16): no stable stat pointed the other way
+- Anfernee Simons OVER 9.5 PRA (61%, proj 11.8, actual 5): rest_days
+- Kris Murray UNDER 3.5 REB (61%, proj 4.5, actual 7): minutes_trend, volatility
+- Deni Avdija OVER 2.0 3PM (61%, proj 2.1, actual 0): no stable stat pointed the other way
+- LaMelo Ball UNDER 21.5 PTS (61%, proj 19.8, actual 39): no stable stat pointed the other way
+- Kris Murray UNDER 11.5 PRA (61%, proj 12.1, actual 20): minutes_trend, opp_pace
+- Kevin Porter Jr. OVER 3.5 AST (61%, proj 3.5, actual 2): rest_days
+- Toumani Camara OVER 14.0 PTS (61%, proj 15.4, actual 13): no stable stat pointed the other way
+- Julius Randle OVER 4.5 AST (61%, proj 4.8, actual 1): rest_days
+- Grayson Allen UNDER 3.5 REB (61%, proj 3.5, actual 6): minutes_trend, volatility
+- Norman Powell UNDER 2.5 3PM (60%, proj 2.7, actual 3): no stable stat pointed the other way
+- Max Strus OVER 4.5 REB (60%, proj 4.9, actual 4): no stable stat pointed the other way
+- Jarrett Allen UNDER 8.0 REB (60%, proj 8.0, actual 11): volatility
+- Jaden McDaniels OVER 6.0 REB (60%, proj 6.5, actual 4): no stable stat pointed the other way
+- Obi Toppin UNDER 11.5 PTS (60%, proj 10.9, actual 12): no stable stat pointed the other way
+- Ja Morant OVER 6.5 AST (60%, proj 6.7, actual 5): rest_days
+- Jeremiah Fears UNDER 14.5 PTS (60%, proj 15.3, actual 16): no stable stat pointed the other way
+- Davion Mitchell UNDER 13.5 PTS (60%, proj 13.3, actual 14): no stable stat pointed the other way
+- Brandon Miller UNDER 4.5 REB (60%, proj 4.9, actual 5): volatility
+- Brandon Miller OVER 18.5 PTS (60%, proj 19.7, actual 14): no stable stat pointed the other way
+- Grant Williams OVER 6.5 PTS (59%, proj 6.9, actual 0): no stable stat pointed the other way
+- Tyrese Maxey OVER 33.5 PRA (59%, proj 33.8, actual 22): rest_days
+- Carter Bryant UNDER 4.5 REB (59%, proj 3.6, actual 8): minutes_trend, volatility
+- Coby White OVER 20.5 PTS (59%, proj 21.6, actual 18): no stable stat pointed the other way
+- Danny Wolf UNDER 18.5 PRA (59%, proj 17.7, actual 21): opp_pace
+- Coby White OVER 28.5 PRA (59%, proj 29.9, actual 22): no stable stat pointed the other way
+- Ja Morant OVER 19.5 PTS (59%, proj 21.2, actual 11): no stable stat pointed the other way
+- VJ Edgecombe OVER 12.5 PTS (59%, proj 14.7, actual 9): no stable stat pointed the other way
+- Moussa Diabate OVER 21.5 PRA (59%, proj 22.7, actual 14): no stable stat pointed the other way
+- Jaylen Brown OVER 5.0 REB (59%, proj 5.6, actual 3): minutes_trend
+- Jeremiah Fears OVER 4.0 REB (59%, proj 4.4, actual 3): no stable stat pointed the other way
+- Nikola Jokic OVER 24.5 PTS (59%, proj 24.6, actual 13): no stable stat pointed the other way
+- Scoot Henderson OVER 11.5 PTS (58%, proj 13.9, actual 11): no stable stat pointed the other way
+- Zach LaVine OVER 2.5 3PM (58%, proj 3.0, actual 1): no stable stat pointed the other way
+- Tre Jones OVER 12.5 PTS (58%, proj 13.9, actual 12): no stable stat pointed the other way
+- Jarrett Allen OVER 11.5 PTS (58%, proj 12.7, actual 11): no stable stat pointed the other way
+- Bam Adebayo OVER 9.0 REB (58%, proj 9.4, actual 8): no stable stat pointed the other way
+- Brayden Burries OVER 6.0 REB (58%, proj 6.5, actual 5): no stable stat pointed the other way
+- Donovan Mitchell OVER 34.5 PRA (58%, proj 35.5, actual 29): no stable stat pointed the other way
+- Meleek Thomas OVER 9.5 PTS (58%, proj 10.7, actual 5): no stable stat pointed the other way
+- Dean Wade OVER 4.0 REB (58%, proj 4.7, actual 1): no stable stat pointed the other way
+- Bam Adebayo OVER 32.5 PRA (58%, proj 33.6, actual 32): no stable stat pointed the other way
+- James Harden OVER 17.5 PTS (58%, proj 19.7, actual 17): no stable stat pointed the other way
+- Derik Queen OVER 20.5 PRA (58%, proj 21.0, actual 9): no stable stat pointed the other way
+- Austin Reaves OVER 23.5 PTS (57%, proj 25.7, actual 16): no stable stat pointed the other way
+- Jamal Murray OVER 4.0 REB (57%, proj 4.3, actual 3): no stable stat pointed the other way
+- Tristan da Silva OVER 20.5 PRA (57%, proj 20.1, actual 19): no stable stat pointed the other way
+- Jamal Murray OVER 5.5 AST (57%, proj 5.7, actual 5): rest_days
+- Bobby Portis OVER 13.5 PRA (57%, proj 14.9, actual 13): no stable stat pointed the other way
+- Rui Hachimura OVER 5.5 REB (57%, proj 6.0, actual 4): no stable stat pointed the other way
+- Meleek Thomas UNDER 2.5 REB (57%, proj 2.4, actual 4): volatility
+- Donovan Clingan OVER 11.0 REB (57%, proj 11.3, actual 8): no stable stat pointed the other way
+- Donovan Mitchell OVER 24.5 PTS (57%, proj 26.0, actual 18): no stable stat pointed the other way
+- Giannis Antetokounmpo OVER 12.5 REB (57%, proj 12.5, actual 9): no stable stat pointed the other way
+- Christian Braun OVER 2.5 AST (57%, proj 2.7, actual 1): rest_days
+- Robert Williams III OVER 13.5 PRA (57%, proj 14.1, actual 7): no stable stat pointed the other way
+- Nic Claxton UNDER 1.5 AST (56%, proj 1.5, actual 3): opp_pace, volatility
+- Saddiq Bey UNDER 12.5 PTS (56%, proj 12.0, actual 13): no stable stat pointed the other way
+- Tyrese Maxey OVER 25.5 PTS (56%, proj 24.8, actual 18): no stable stat pointed the other way
+- AJ Green UNDER 8.5 PTS (56%, proj 7.8, actual 15): no stable stat pointed the other way
+- Tobias Harris OVER 21.5 PRA (56%, proj 20.7, actual 21): minutes_trend, rest_days
+- Jaden McDaniels OVER 3.5 AST (56%, proj 4.0, actual 0): rest_days
+- Quentin Grimes OVER 16.5 PRA (56%, proj 20.9, actual 6): no stable stat pointed the other way
+- Jamal Murray OVER 2.5 3PM (56%, proj 3.1, actual 1): no stable stat pointed the other way
+- Klay Thompson UNDER 13.5 PTS (56%, proj 14.2, actual 18): no stable stat pointed the other way
+- Miles Bridges OVER 2.5 AST (56%, proj 2.9, actual 1): rest_days
+- Norman Powell UNDER 22.0 PTS (56%, proj 21.9, actual 40): no stable stat pointed the other way
+- Bobby Portis OVER 5.5 REB (56%, proj 5.6, actual 4): no stable stat pointed the other way
+- Dejounte Murray UNDER 22.5 PRA (55%, proj 21.1, actual 28): opp_pace
+- Davion Mitchell UNDER 2.5 REB (55%, proj 2.6, actual 3): volatility
+- LaMelo Ball OVER 4.5 REB (55%, proj 5.0, actual 4): no stable stat pointed the other way
+- Austin Reaves OVER 33.5 PRA (55%, proj 35.6, actual 24): no stable stat pointed the other way
+- Tyrese Maxey OVER 4.5 AST (55%, proj 5.3, actual 3): rest_days
+- Ryan Rollins UNDER 25.5 PRA (55%, proj 24.4, actual 29): opp_pace
+- Moussa Diabate OVER 9.5 PTS (55%, proj 10.3, actual 3): no stable stat pointed the other way
+- Giannis Antetokounmpo OVER 28.5 PTS (55%, proj 28.1, actual 24): no stable stat pointed the other way
+- Tristan da Silva OVER 14.5 PTS (55%, proj 14.4, actual 13): no stable stat pointed the other way
+- Derik Queen OVER 6.5 REB (55%, proj 7.1, actual 4): no stable stat pointed the other way
+- Donovan Clingan OVER 0.5 3PM (55%, proj 0.8, actual 0): no stable stat pointed the other way
+- Darius Acuff Jr. OVER 2.5 3PM (55%, proj 2.9, actual 2): no stable stat pointed the other way
+

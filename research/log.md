@@ -2643,3 +2643,53 @@ Graded picks at 55%+: 146-168 that day. Tested against 29,830 past projections (
 - Donovan Clingan OVER 0.5 3PM (55%, proj 0.8, actual 0): no stable stat pointed the other way
 - Darius Acuff Jr. OVER 2.5 3PM (55%, proj 2.9, actual 2): no stable stat pointed the other way
 
+## 2026-12-22
+
+Graded picks at 55%+: 41-31 that day. Tested against 30,005 past projections (14,627 live, the rest replayed) and 4,824 graded PrizePicks picks.
+
+**Candidates that pass every check** (same direction early, mid and late season; lower error on held-out games; our side lost more than it won when the stat disagreed with it):
+- rest_days on PRA: error −0.8% on held-out games, t=-3.9; picks it disagreed with went 144-145
+
+**Stable stats that would have flagged that day's misses** (count of misses flagged):
+- opp_pace on PRA: 7 miss(es) (does not pass every check yet)
+- opp_pace on AST: 4 miss(es) (does not pass every check yet)
+- minutes_trend on PRA: 3 miss(es) (does not pass every check yet)
+- minutes_trend on PTS: 2 miss(es) (does not pass every check yet)
+- minutes_trend on REB: 2 miss(es) (does not pass every check yet)
+- minutes_trend on AST: 2 miss(es) (does not pass every check yet)
+- rest_days on AST: 2 miss(es) (does not pass every check yet)
+- volatility on REB: 2 miss(es) (does not pass every check yet)
+
+**Each miss:**
+- Nikola Topic UNDER 0.5 3PM (87%, proj 0.2, actual 1): no stable stat pointed the other way
+- Nique Clifford UNDER 10.5 PRA (78%, proj 8.1, actual 15): minutes_trend, opp_pace
+- Collin Murray-Boyles UNDER 2.5 AST (74%, proj 2.2, actual 4): minutes_trend, opp_pace
+- Bennett Stirtz UNDER 2.5 AST (72%, proj 1.8, actual 3): minutes_trend, opp_pace
+- Collin Murray-Boyles UNDER 24.5 PRA (72%, proj 19.6, actual 37): opp_pace
+- Trae Young OVER 27.5 PRA (71%, proj 30.9, actual 27): no stable stat pointed the other way
+- Immanuel Quickley UNDER 19.5 PTS (71%, proj 17.0, actual 40): no stable stat pointed the other way
+- Trae Young OVER 2.0 3PM (71%, proj 2.5, actual 1): no stable stat pointed the other way
+- Will Riley UNDER 10.5 PRA (71%, proj 10.0, actual 19): minutes_trend, opp_pace
+- Trae Young OVER 16.5 PTS (68%, proj 19.1, actual 12): no stable stat pointed the other way
+- Ausar Thompson UNDER 5.5 AST (68%, proj 5.1, actual 13): opp_pace
+- Nique Clifford UNDER 5.5 PTS (67%, proj 4.5, actual 12): minutes_trend
+- Alex Sarr OVER 1.5 AST (66%, proj 2.0, actual 1): rest_days
+- Will Riley UNDER 7.5 PTS (66%, proj 7.2, actual 13): minutes_trend
+- Ausar Thompson UNDER 25.5 PRA (65%, proj 24.3, actual 30): opp_pace
+- Trae Young UNDER 2.5 REB (65%, proj 2.6, actual 4): volatility
+- Ronald Holland II UNDER 0.5 3PM (64%, proj 0.7, actual 1): no stable stat pointed the other way
+- Immanuel Quickley UNDER 31.5 PRA (64%, proj 28.7, actual 49): opp_pace
+- Shai Gilgeous-Alexander OVER 1.5 3PM (64%, proj 1.9, actual 1): no stable stat pointed the other way
+- Bennett Stirtz OVER 2.0 3PM (62%, proj 2.2, actual 1): no stable stat pointed the other way
+- Bilal Coulibaly OVER 2.5 REB (61%, proj 3.2, actual 2): minutes_trend
+- Isaiah Joe UNDER 3.0 3PM (61%, proj 2.9, actual 4): no stable stat pointed the other way
+- Isaiah Hartenstein UNDER 24.0 PRA (60%, proj 24.4, actual 33): opp_pace
+- Immanuel Quickley OVER 7.0 AST (59%, proj 7.8, actual 6): rest_days
+- Aday Mara OVER 8.5 REB (59%, proj 9.2, actual 7): no stable stat pointed the other way
+- Collin Murray-Boyles UNDER 7.0 REB (59%, proj 5.6, actual 11): minutes_trend, volatility
+- Isaiah Joe UNDER 21.0 PRA (58%, proj 19.3, actual 22): minutes_trend, opp_pace
+- Daniss Jenkins UNDER 4.5 AST (56%, proj 4.3, actual 6): opp_pace
+- Daniss Jenkins UNDER 2.5 3PM (56%, proj 2.4, actual 5): no stable stat pointed the other way
+- Bilal Coulibaly UNDER 0.5 3PM (55%, proj 0.7, actual 1): no stable stat pointed the other way
+- Ja'Kobe Walter OVER 10.5 PTS (55%, proj 11.5, actual 5): no stable stat pointed the other way
+

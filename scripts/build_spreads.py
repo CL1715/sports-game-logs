@@ -1,9 +1,9 @@
-"""Save each NBA game's point spread and total from ESPN's public scoreboard, for looking back only.
+"""Save each NBA and NFL game's point spread, total and moneylines from ESPN's public scoreboard, for looking back only.
 
 The spread is never a model input. It is shown next to picks so they can be filtered by expected closeness.
 
-Writes site/spreads_nba.json:
-  {"rows": {"date|TEAM": [date, team, opp, spread, total, details, pre, saved_at]}}
+Writes site/spreads_nba.json and site/spreads_nfl.json:
+  {"rows": {"date|TEAM": [date, team, opp, spread, total, details, pre, saved_at, moneyline]}, "checked": [dates]}
   spread is from that team's side (negative = favored, e.g. -6.5). pre=1 means saved before tip-off
   (refreshed every run until the game starts); pre=0 means captured after the game (back-filled nights).
 
@@ -20,8 +20,9 @@ from zoneinfo import ZoneInfo
 
 SITE = sys.argv[1] if len(sys.argv) > 1 else "site"
 ET = ZoneInfo("America/New_York")
-API = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates={}"
-FIRST_DAY = "2026-11-29"
+API = {"nba": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates={}",
+       "nfl": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates={}"}
+FIRST_DAY = {"nba": "2026-10-20", "nfl": "2026-09-09"}  # back-fill from the start of each season
 
 
 def get(url):
@@ -44,25 +45,40 @@ def num(x):
         return None
 
 
-def main():
-    base = json.load(open(os.path.join(SITE, "nba.json")))
+def ml_of(odds, hw):
+    """American moneyline for one side, from either of ESPN's two odds layouts."""
+    v = (odds.get(f"{hw}TeamOdds") or {}).get("moneyLine")
+    if v is None:
+        m = ((odds.get("moneyline") or {}).get(hw) or {})
+        v = (m.get("close") or m.get("open") or {}).get("odds")
+    try:
+        return int(float(str(v).replace("+", ""))) if v not in (None, "", "OFF", "EVEN") else (100 if v == "EVEN" else None)
+    except (TypeError, ValueError):
+        return None
+
+
+def main(lg):
+    base = json.load(open(os.path.join(SITE, f"{lg}.json")))
     by_name = {t["n"].lower(): t["a"] for t in base["teams"]}
-    path = os.path.join(SITE, "spreads_nba.json")
-    rows = json.load(open(path)).get("rows", {}) if os.path.exists(path) else {}
+    path = os.path.join(SITE, f"spreads_{lg}.json")
+    old_file = json.load(open(path)) if os.path.exists(path) else {}
+    rows, checked = old_file.get("rows", {}), set(old_file.get("checked", []))
     now = dt.datetime.now(dt.timezone.utc)
     today = now.astimezone(ET).date()
-    have = {k.split("|")[0] for k in rows}
+    have = {k.split("|")[0] for k in rows} | checked
     days = [today, today + dt.timedelta(days=1)]
-    d = dt.date.fromisoformat(FIRST_DAY)
-    while d < today:  # back-fill nights we never saved (ESPN usually keeps the closing line on finished games)
+    d = dt.date.fromisoformat(FIRST_DAY[lg])
+    while d < today:  # back-fill days we never saved (ESPN usually keeps the closing line on finished games)
         if d.isoformat() not in have:
             days.append(d)
         d += dt.timedelta(days=1)
     saved = 0
     for d in sorted(set(days)):
-        data = get(API.format(d.strftime("%Y%m%d")))
+        data = get(API[lg].format(d.strftime("%Y%m%d")))
         if not data:
             continue
+        if d < today:
+            checked.add(d.isoformat())
         for ev in data.get("events", []):
             try:
                 comp = (ev.get("competitions") or [{}])[0]
@@ -104,14 +120,18 @@ def main():
                         continue  # keep the last pre-game number once the game starts
                     sp = 0.0 if fav is None else (-size if fav == hw else size)
                     opp = side["away" if hw == "home" else "home"]
-                    rows[key] = [date, side[hw], opp, sp, total, details, pre, now.strftime("%Y-%m-%dT%H:%MZ")]
+                    rows[key] = [date, side[hw], opp, sp, total, details, pre, now.strftime("%Y-%m-%dT%H:%MZ"), ml_of(odds, hw)]
                     saved += 1
             except Exception as e:  # noqa: BLE001
                 print("  event parse failed:", e)
         time.sleep(0.3)
-    json.dump({"rows": rows}, open(path, "w"), separators=(",", ":"))
-    print(f"spreads: {saved} team-games updated, {len(rows)} saved")
+    json.dump({"rows": rows, "checked": sorted(checked)}, open(path, "w"), separators=(",", ":"))
+    print(f"spreads {lg}: {saved} team-games updated, {len(rows)} saved")
 
 
 if __name__ == "__main__":
-    main()
+    for lg in ("nba", "nfl"):
+        try:
+            main(lg)
+        except Exception as e:  # noqa: BLE001
+            print(lg, "spreads failed:", e)

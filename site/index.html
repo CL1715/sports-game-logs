@@ -614,6 +614,16 @@ html{scroll-behavior:smooth}
 .pks i.rp{background:var(--line);color:var(--mut);font-weight:700;text-transform:none}
 .bdsum .resbig{margin-top:4px}
 @media(max-width:760px){.bdhead{display:none}.bdrow{grid-template-columns:24px 1fr auto auto;grid-template-areas:"n p p a" "n s s c" "n j o b";row-gap:3px}.bdn{grid-area:n}.bdrow .pkp{grid-area:p}.bdrow .pks{grid-area:s}.bdrow .pkc{grid-area:c;min-width:90px}.bdrow .pkj{grid-area:j;text-align:left}.bdrow .pkj::before{content:'proj ';color:var(--mut)}.bdo{grid-area:o}.bds{grid-area:b}.bds::before{content:'spr ';color:var(--mut);font-weight:400}.bdrow .pka{grid-area:a}}
+.gpick{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:12.5px;margin-top:6px;color:var(--mut)}.gpick:empty{display:none}.gpick .wp{color:var(--ink)}.gpick .wp b{font-weight:800}.gpick i{font-style:normal;font-weight:800}.gpick i.up{color:var(--good)}.gpick i.dn{color:var(--bad)}
+.wbar{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:10px 0 8px;font:700 13px/30px "Barlow",sans-serif;color:#fff}.wbar span{padding:0 10px;white-space:nowrap;min-width:fit-content;text-shadow:0 1px 2px rgb(0 0 0/.35);transition:flex .6s var(--ease)}.wbar span:last-child{text-align:right}
+.wlead{margin:4px 0}.wvs{margin:4px 0 10px;color:var(--mut)}.wvs b{color:var(--ink)}
+.wgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px 32px}.wgrid>div{min-width:0}.wtab td:first-child{white-space:normal}.wgrid h3{margin:12px 0 6px;font-size:15px}
+.wtab{width:100%;border-collapse:collapse;font-size:14px}.wtab td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}.wtab td:last-child{text-align:right;font-weight:700;white-space:nowrap}.wtab td small{display:block;color:var(--mut);font-size:12px;font-weight:400}.wtab .up{color:var(--good)}.wtab .dn{color:var(--bad)}.wtab .wsum td{border-top:2px solid var(--ink);border-bottom:0}
+.wbook{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wbook small{display:block;color:var(--mut);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}.wbook b{font-size:15px}
+.wres{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;padding:8px 12px;border-radius:10px;background:var(--soft);margin:6px 0}.wres span{font-weight:700}.wres .up{color:var(--good)}.wres .dn{color:var(--bad)}
+.wstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}.wstat{background:var(--soft);border-radius:12px;padding:10px 12px}.wstat small{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}.wstat b{font:800 28px/1.1 "Barlow Condensed",sans-serif}.wstat b.up{color:var(--good)}.wstat b.dn{color:var(--bad)}.wstat span{margin-left:6px;font-weight:700}.wstat em{display:block;font-style:normal;font-size:12px;color:var(--mut)}
+.wlist{display:flex;flex-direction:column}.wrow{display:grid;grid-template-columns:18px 56px 1fr auto;gap:2px 10px;font-size:13px;padding:5px 0;border-bottom:1px solid var(--line)}.wrow .mutd{grid-column:3/-1;font-size:12px;color:var(--mut)}.wrow .pkm.up{color:var(--good)}.wrow .pkm.dn{color:var(--bad)}
+@media(max-width:800px){.wgrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1950,7 +1960,7 @@ function gameCard(g){
   for(const t of [a,h]){const ls=injFor(t);if(ls){const n=ls.filter(i=>/^out|reserve/i.test(i.s)).length;if(n)tags.push([`${D.teams[t].a}: ${n} out`,''])}}
   const row=(t,tm)=>`<div class="gt">${logoImg(tm)}<span class="gn">${esc(tm.n)}</span><span class="gr">${esc(record(t))}</span></div>`;
   GC_I=(GC_I||0)+1;
-  return `<a class="gcard rv" data-gk="${esc(`${ta.a}@${th.a}|${etDate(g[0])}`)}" style="--ac:#${esc(ta.c)};--hc:#${esc(th.c)};--i:${GC_I%12}" href="#${gameKey(g)}"><div class="gtime"><span>${esc(fmtTime(g[0]))}</span><span class="cd">${esc(until(g[0]))}</span></div>${row(a,ta)}${row(h,th)}<div class="gtags">${tags.map(([x,cl])=>`<span class="${cl}">${esc(x)}</span>`).join('')}</div></a>`;
+  return `<a class="gcard rv" data-gk="${esc(`${ta.a}@${th.a}|${etDate(g[0])}`)}" style="--ac:#${esc(ta.c)};--hc:#${esc(th.c)};--i:${GC_I%12}" href="#${gameKey(g)}"><div class="gtime"><span>${esc(fmtTime(g[0]))}</span><span class="cd">${esc(until(g[0]))}</span></div>${row(a,ta)}${row(h,th)}<div class="gpick" data-wk="${esc(`${etDate(g[0])}|${h}|${a}`)}"></div><div class="gtags">${tags.map(([x,cl])=>`<span class="${cl}">${esc(x)}</span>`).join('')}</div></a>`;
 }
 // ---- "For you": what changed for starred players since the last visit
 const SEEN_DIFF={};
@@ -2015,7 +2025,7 @@ function renderHome(){
   <div class="hcols2"><section class="blk rv"><h2>History spots</h2><p class="sub">Players who've faced tonight's opponent ${L==='nba'?'2+ times in the last year':'2+ times in the last two years'}, averaged 10%+ above tonight's projection against them, and beat it in most of those games. The small numbers are those games, newest last.</p><div class="lst">${histHtml}</div>${hs.length>6?`<button class="chip more" data-more>Show all ${hs.length}</button>`:''}</section>
   <section class="blk rv"><h2>Favorable spots</h2><p class="sub">Ranked by situational edge: how much the matchup, home or away, rest and recent form push a stat above his normal level. Hover the chips and numbers for the why.</p><div class="lst">${favHtml}</div>${spots.length>6?`<button class="chip more" data-more>Show all ${spots.length}</button>`:''}</section></div>
   ${sp.length?`<section class="blk rv"><h2>Starred</h2><p class="sub">Your followed ${c.name} players and their projections for the next game.</p>${starHtml}</section>`:''}</div>`;
-  showDay(HDAY[L]||0,0);liveKick();paintResults();
+  showDay(HDAY[L]||0,0);liveKick();paintResults();paintWinChips();
 }
 const HDAY={};
 function showDay(i,dir){const ps=[...$('homeView').querySelectorAll('.dpanel')];if(!ps.length)return;i=Math.max(0,Math.min(ps.length-1,i));HDAY[L]=i;
@@ -2093,8 +2103,8 @@ function renderGame(gi){
     <div class="card2">${injCard(t,false)}</div></section>`};
   $('gameView').innerHTML=`<div class="band mast gmast"><div class="wrap"><div class="face big">${teamLink(a,`<div>${logoImg(ta)}<div class="lbl">${esc(ta.n)}</div><small>${esc(record(a))}</small></div>`)}<div class="vsx">@</div>${teamLink(h,`<div>${logoImg(th)}<div class="lbl">${esc(th.n)}</div><small>${esc(record(h))}</small></div>`)}</div>
     <div class="when">${esc(fmtDay(g[0]))} · ${esc(fmtTime(g[0]))}${venue?' · '+esc(venue):''}</div><div id="gLive"></div><div class="ctx">${rest(a)}${rest(h)}</div></div></div>
-  <div class="gcols"><section class="blk livebox" id="liveBox" style="grid-column:1/-1" hidden></section><section class="blk rv" id="gPicks" style="grid-column:1/-1" hidden></section><section class="blk rv whybox" id="whyBox" style="grid-column:1/-1" hidden></section><section class="blk rv bestbox" id="bestBox" style="grid-column:1/-1"><h2>Best plays in this game</h2><p class="quiet">Loading…</p></section><section class="blk rv tapebox" style="--ac:#${esc(ta.c)};--hc:#${esc(th.c)}">${tape(a,h)}</section>${panel(a)}${panel(h)}</div>`;
-  CURG=g;renderBest(g);liveKick();{const d=etDate(g[0]),ts=[g[1],g[2]];picksBox('gPicks','Our picks in this game',x=>x.r[0]===d&&x.p&&ts.includes(x.p.t))}
+  <div class="gcols"><section class="blk livebox" id="liveBox" style="grid-column:1/-1" hidden></section><section class="blk rv winbox" id="winBox" style="grid-column:1/-1" hidden></section><section class="blk rv" id="gPicks" style="grid-column:1/-1" hidden></section><section class="blk rv whybox" id="whyBox" style="grid-column:1/-1" hidden></section><section class="blk rv bestbox" id="bestBox" style="grid-column:1/-1"><h2>Best plays in this game</h2><p class="quiet">Loading…</p></section><section class="blk rv tapebox" style="--ac:#${esc(ta.c)};--hc:#${esc(th.c)}">${tape(a,h)}</section>${panel(a)}${panel(h)}</div>`;
+  CURG=g;renderBest(g);renderWin(g);liveKick();{const d=etDate(g[0]),ts=[g[1],g[2]];picksBox('gPicks','Our picks in this game',x=>x.r[0]===d&&x.p&&ts.includes(x.p.t))}
 }
 function renderBest(g){
   loadAdv(L).then(A=>{const box=$('bestBox');if(!box||VIEW!=='game')return;
@@ -2193,7 +2203,7 @@ function statFnByKey(){const m={};const add=list=>{for(const s of list)if(!m[s[0
   if(L==='nba')add(NBA.pos().stats);else for(const k in NFLPOS)add(NFLPOS[k].stats);return m}
 function loadHist(lg){if(HIST[lg])return Promise.resolve(HIST[lg]);
   const get=f=>fetch(f,{cache:'no-cache'}).then(r=>r.ok?r.json():{rows:[]}).catch(()=>({rows:[]}));
-  return Promise.all([get(`history_${lg}.json`),get(`lines_${lg}.json`),lg==='nba'?get('m2_nba.json'):{rows:[]},lg==='nba'?get('spreads_nba.json'):{rows:{}}]).then(([h,l,m2,sp])=>{h.lines=l.rows||{};h.m2=m2.rows||[];h.m2built=m2.built||null;h.spreads=sp.rows||{};return HIST[lg]=h})}
+  return Promise.all([get(`history_${lg}.json`),get(`lines_${lg}.json`),lg==='nba'?get('m2_nba.json'):{rows:[]},get(`spreads_${lg}.json`)]).then(([h,l,m2,sp])=>{h.lines=l.rows||{};h.m2=m2.rows||[];h.m2built=m2.built||null;h.spreads=sp.rows||{};return HIST[lg]=h})}
 function gradeAll(h){
   if(h._g&&h._g.D===D)return h._g;
   const idx=new Map();for(const p of D.players)for(const r of p.g)idx.set(String(p.id)+'|'+D.games[r[0]][0],r);
@@ -2247,8 +2257,8 @@ const pcTxt=r=>r.pc==null?'–':Math.round(r.pc*100)+'%',pcCls=r=>r.pc==null?'':
 function renderAccBody(){const box=$('accBody'),h=HIST[L];if(!h||!box)return;
   if(!['0.55','0.6','0.65','0.7','0.75','0.8'].includes(PK.conf))PK.conf=String(TOPMIN_[L]);if(PK.res==='all')PK.res='done';
   box.innerHTML=`<div class="hwrap"><div id="pkBody"></div>
-    <details class="blk advd" id="advD"><summary><b>Model details${L==='nba'?' (current model)':''}</b><span>Projection error, back-test, favorable list, by stat. For checking the model, not for picking bets.</span></summary><div id="advBody"></div></details></div>`;
-  paintPicks()}
+    <section class="blk rv on" id="winAcc" hidden></section><details class="blk advd" id="advD"><summary><b>Model details${L==='nba'?' (current model)':''}</b><span>Projection error, back-test, favorable list, by stat. For checking the model, not for picking bets.</span></summary><div id="advBody"></div></details></div>`;
+  paintPicks();paintWinAcc()}
 function paintPicks(){const box=$('pkBody'),h=HIST[L];if(!box||!h)return;PKX.clear();
   const all=allPicks(h),stats=[...new Set(all.map(x=>x.r[2]))],days=[...new Set(all.map(x=>x.r[0]))].sort().reverse();
   if(PK.day!=='all'&&!days.includes(PK.day))PK.day='all';if(PK.stat!=='all'&&!stats.includes(PK.stat))PK.stat='all';
@@ -2285,6 +2295,53 @@ function paintPicks(){const box=$('pkBody'),h=HIST[L];if(!box||!h)return;PKX.cle
       <p class="fine">Hover a pick (tap on a phone) to see why we made it and what happened. Each pick is the side our model gives the better chance against the PrizePicks line. ${useNew()?'New model: confidence is how often real results land on that side for projections of that size, across the league. Nights marked “replayed” were projected afterwards with only the games before them (back-test), not saved live.':'Confidence is that chance, from the player\u2019s recent games scaled to tonight\u2019s projection.'} The lines are only used to grade; the model never sees them.${L==='nba'?' NBA unders on players averaging under 30 minutes are left out, same as Top calls.':''}</p></section>`;
 }
 
+
+
+// ---------------- game winners: our formula vs the book (scripts/winners.py)
+const WIN={};
+function loadWin(lg){if(WIN[lg])return Promise.resolve(WIN[lg]);
+  return fetch(`winners_${lg}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{const m=new Map();
+    for(const x of (j&&j.games)||[])m.set(`${x.d}|${x.h}|${x.a}`,x);return WIN[lg]={sum:j&&j.summary,map:m,games:(j&&j.games)||[]}})}
+const mlProb=ml=>ml==null?null:ml<0?-ml/(-ml+100):100/(ml+100);
+const fmtMl=ml=>ml==null?'–':ml>0?'+'+ml:String(ml);
+const fmtSp=v=>v==null?'–':v===0?'PK':(v>0?'+':'')+v;
+function winOf(g){const W=WIN[L];return W?W.map.get(`${etDate(g[0])}|${g[1]}|${g[2]}`):null}
+function winVerdict(x){if(x.hs==null)return null;const hw=x.hs>x.as,ok=(x.m>0)===hw;const o={su:ok};
+  if(x.line&&x.line.sp!=null){const cover=x.hs-x.as+x.line.sp,ours=x.m+x.line.sp;o.ats=cover===0||ours===0?null:(ours>0)===(cover>0)}
+  if(x.line&&x.line.tot){const tt=x.hs+x.as;o.tot=tt===x.line.tot||x.t===x.line.tot?null:(x.t>x.line.tot)===(tt>x.line.tot)}
+  return o}
+function paintWinChips(){loadWin(L).then(()=>{for(const el of document.querySelectorAll('.gpick[data-wk]')){const x=WIN[L].map.get(el.dataset.wk);if(!x){el.remove();continue}
+  const fav=x.m>=0?x.h:x.a,pc=Math.round(Math.max(x.p,1-x.p)*100),v=winVerdict(x),ln=x.line;
+  el.innerHTML=`<span class="wp"><b>${esc(D.teams[fav].a)}</b> ${pc}%${v?` <i class="${v.su?'up':'dn'}">${v.su?'✓':'✗'}</i>`:''}</span>${ln&&ln.sp!=null?`<span class="wl">Book: ${esc(ln.sp<0?D.teams[x.h].a:D.teams[x.a].a)} ${fmtSp(-Math.abs(ln.sp))}${ln.tot?` · O/U ${ln.tot}`:''}</span>`:''}`}})}
+function renderWin(g){const box=$('winBox');if(!box)return;loadWin(L).then(W=>{const b=$('winBox');if(!b||VIEW!=='game')return;const x=winOf(g);if(!x){b.hidden=true;return}
+  const th=D.teams[x.h],ta=D.teams[x.a],ph=x.p,pa=1-x.p,hsP=(x.t+x.m)/2,asP=(x.t-x.m)/2,ln=x.line,v=winVerdict(x),sum=W.sum||{};
+  const comps=x.c.map(c=>`<tr><td><b>${esc(c[0])}</b><small>${esc(c[2])}</small></td><td class="${c[1]>0.05?'up':c[1]<-0.05?'dn':''}">${c[1]>0?'+':''}${c[1].toFixed(2)}</td></tr>`).join('');
+  const bookRow=ln?`<div class="wbook"><div><small>Spread</small><b>${ln.sp==null?'–':`${esc(th.a)} ${fmtSp(ln.sp)}`}</b></div><div><small>Total</small><b>${ln.tot??'–'}</b></div>
+      ${ln.ml!=null||ln.mla!=null?`<div><small>Moneyline</small><b>${esc(ta.a)} ${fmtMl(ln.mla)} · ${esc(th.a)} ${fmtMl(ln.ml)}</b></div>`:''}${ln.ml!=null&&ln.mla!=null?`<div><small>Book's win chance (no vig)</small><b>${esc(th.a)} ${Math.round(mlProb(ln.ml)/(mlProb(ln.ml)+mlProb(ln.mla))*100)}%</b></div>`:''}</div>
+      <p class="fine">${ln.pre?'Last line saved before the game.':'Closing line, saved after the game.'} The book's numbers are only shown to compare; they never go into the formula.</p>`:`<p class="fine">No sportsbook line saved for this game yet.</p>`;
+  const vs=ln&&ln.sp!=null?`<p class="wvs">We have <b>${esc((x.m>=0?th:ta).a)} by ${Math.abs(x.m).toFixed(1)}</b>; the book has <b>${esc((ln.sp<=0?th:ta).a)} by ${Math.abs(ln.sp)}</b>${Math.abs(x.m+ln.sp)>=0.5?`, so we'd take <b>${esc((x.m+ln.sp>0?th:ta).a)} ${fmtSp(x.m+ln.sp>0?ln.sp:-ln.sp)}</b>`:', close to the same number'}. Total: ours ${x.t.toFixed(1)} vs book ${ln.tot??'–'}${ln.tot?` → <b>${x.t>ln.tot?'over':'under'}</b>`:''}.</p>`:'';
+  const res=v?`<div class="wres"><b>Final: ${esc(ta.a)} ${x.as} – ${esc(th.a)} ${x.hs}</b><span class="${v.su?'up':'dn'}">Winner ${v.su?'✓':'✗'}</span>${v.ats!=null&&v.ats!==undefined?`<span class="${v.ats?'up':'dn'}">vs spread ${v.ats?'✓':'✗'}</span>`:''}${v.tot!=null&&v.tot!==undefined?`<span class="${v.tot?'up':'dn'}">total ${v.tot?'✓':'✗'}</span>`:''}</div>`:'';
+  b.hidden=false;b.innerHTML=`<h2>Who wins</h2>${res}
+    <div class="wbar"><span style="flex:${pa.toFixed(3)};background:#${esc(ta.c)}">${esc(ta.a)} ${Math.round(pa*100)}%</span><span style="flex:${ph.toFixed(3)};background:#${esc(th.c)}">${esc(th.a)} ${Math.round(ph*100)}%</span></div>
+    <p class="wlead">Projected score: <b>${esc(ta.a)} ${Math.round(asP)} – ${esc(th.a)} ${Math.round(hsP)}</b> (${esc((x.m>=0?th:ta).a)} by ${Math.abs(x.m).toFixed(1)}, total ${x.t.toFixed(1)})</p>${vs}
+    <div class="wgrid"><div><h3>The formula (${esc(th.a)}'s margin)</h3><table class="wtab"><tbody>${comps}<tr class="wsum"><td><b>Projected margin</b></td><td>${x.m>0?'+':''}${x.m.toFixed(2)}</td></tr></tbody></table>
+      <p class="fine">Win chance = normal curve of margin ÷ ${sum.sigma||'σ'} (the typical miss on past games). Weights were fitted on ${esc((sum.trained_on||[]).map(s=>c_seasonLbl(s)).join(', ')||'earlier seasons')} and applied unchanged this season; each game uses only games played before it.</p></div>
+      <div><h3>Sportsbook</h3>${bookRow}</div></div>`;reveal(b)})}
+const c_seasonLbl=s=>{try{return cfg().seasonLbl(s)}catch(e){return String(s)}};
+function paintWinAcc(){const box=$('winAcc');if(!box)return;loadWin(L).then(W=>{const b=$('winAcc');if(!b)return;const done=W.games.filter(x=>x.hs!=null&&x.hs!==x.as);if(!done.length){b.hidden=true;return}
+  const rec=(xs,f)=>{let w=0,l=0;for(const x of xs){const r=f(x);if(r===true)w++;else if(r===false)l++}return {w,l,pc:w+l?w/(w+l):null}};
+  const vs=x=>winVerdict(x)||{},lined=done.filter(x=>x.line&&x.line.sp!=null&&x.line.sp!==0);
+  const su=rec(done,x=>vs(x).su),suL=rec(lined,x=>vs(x).su),fav=rec(lined,x=>(x.line.sp<0)===(x.hs>x.as)),ats=rec(lined,x=>vs(x).ats),tot=rec(done.filter(x=>x.line&&x.line.tot),x=>vs(x).tot);
+  const cell=(t,r,sub)=>r.w+r.l===0?'':`<div class="wstat"><small>${t}</small><b class="${pcCls(r)}">${r.w}-${r.l}</b><span>${pcTxt(r)}</span>${sub?`<em>${sub}</em>`:''}</div>`;
+  const bk=[.5,.6,.7,.8,.9].map(lo=>{const xs=done.filter(x=>{const c=Math.max(x.p,1-x.p);return c>=lo&&c<lo+.1});const r=rec(xs,x=>vs(x).su);return r.w+r.l?`<tr><td>${Math.round(lo*100)}–${Math.round(lo*100)+10}%</td><td>${r.w}-${r.l}</td><td class="${pcCls(r)}">${pcTxt(r)}</td></tr>`:''}).join('');
+  const recent=[...done].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,24).map(x=>{const v=vs(x),fav_=x.m>=0?x.h:x.a;return `<div class="wrow"><span class="pkm ${v.su?'up':'dn'}">${v.su?'✓':'✗'}</span><span>${esc(new Date(x.d+'T12:00:00').toLocaleDateString([],{month:'short',day:'numeric'}))}</span><span>${esc(D.teams[x.a].a)} ${x.as} @ ${esc(D.teams[x.h].a)} ${x.hs}</span><span>Ours: <b>${esc(D.teams[fav_].a)}</b> ${Math.round(Math.max(x.p,1-x.p)*100)}%</span><span class="mutd">${x.line&&x.line.sp!=null?`Book ${esc(D.teams[x.line.sp<0?x.h:x.a].a)} ${fmtSp(-Math.abs(x.line.sp))}`:''}</span></div>`}).join('');
+  const sm=W.sum||{},co=sm.coef||{};
+  b.hidden=false;b.innerHTML=`<h2>Game winners <small>just for fun</small></h2><p class="sub">Our formula's straight-up picks for every game this season, each made using only games played before it. Sportsbook lines are saved to compare, never used.</p>
+    <div class="wstats">${cell('Winners picked',su,`${done.length} games`)}${cell('Ours, games with a line',suL,'')}${cell('Book favorites, same games',fav,'')}${cell('Ours vs the spread',ats,'')}${cell('Ours vs the total',tot,'')}</div>
+    <div class="wgrid"><div><h3>By how sure we were</h3><table class="wtab"><tbody>${bk}</tbody></table>
+      <h3>Current weights</h3><p class="fine">${Object.entries(co).map(([k,v])=>`${esc(k)} ${v}`).join(' · ')} · σ ${sm.sigma}</p></div>
+      <div><h3>Recent games</h3><div class="wlist">${recent}</div></div></div>
+    <p class="fine">Beating the favorite's record straight-up is hard; the spread and total columns are the fair test (50% is a coin flip, about 52.4% breaks even at standard −110 prices).</p>`;reveal(b)})}
 
 // ---------------- the story behind each pick: why we made it, then what happened
 function pickItem(x){const mark={hit:'✓',miss:'✗',push:'–',pend:'•'};const r_=x.r,o=Number.isInteger(r_[14])?D.teams[r_[14]]:null,p=x.p;

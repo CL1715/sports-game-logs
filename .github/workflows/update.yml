@@ -40,9 +40,13 @@ jobs:
         continue-on-error: true
         run: python scripts/build_lines.py site
 
-      - name: Point spreads (ESPN, shown next to picks only)
+      - name: Point spreads, totals, moneylines (ESPN, NBA + NFL; compared only)
         continue-on-error: true
         run: python scripts/build_spreads.py site
+
+      - name: Game winners (formula, walk-forward; book lines only compared)
+        continue-on-error: true
+        run: python scripts/winners.py site
 
       - name: New model projections (NBA regression, retrained each run)
         continue-on-error: true
@@ -62,7 +66,7 @@ jobs:
           git config user.email "41898733+github-actions[bot]@users.noreply.github.com"
           git add site/nba.json site/nfl.json
           git add site/history_*.json site/lines_*.json 2>/dev/null || true
-          for f in site/m2_nba.json site/spreads_nba.json; do [ -f "$f" ] && git add "$f"; done; true
+          for f in site/m2_nba.json site/spreads_nba.json site/spreads_nfl.json site/winners_nba.json site/winners_nfl.json; do [ -f "$f" ] && git add "$f"; done; true
           if git diff --cached --quiet; then
             echo "No new games."
           else

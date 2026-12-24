@@ -22,6 +22,8 @@ SITE = sys.argv[1] if len(sys.argv) > 1 else "site"
 ET = ZoneInfo("America/New_York")
 API = {"nba": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates={}",
        "nfl": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates={}"}
+SUMMARY = {"nba": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event={}",
+           "nfl": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event={}"}
 FIRST_DAY = {"nba": "2026-10-20", "nfl": "2026-09-09"}  # back-fill from the start of each season
 
 
@@ -62,7 +64,8 @@ def main(lg):
     by_name = {t["n"].lower(): t["a"] for t in base["teams"]}
     path = os.path.join(SITE, f"spreads_{lg}.json")
     old_file = json.load(open(path)) if os.path.exists(path) else {}
-    rows, checked = old_file.get("rows", {}), set(old_file.get("checked", []))
+    rows = old_file.get("rows", {})
+    checked = set(old_file.get("checked", [])) if old_file.get("v") == 2 else set()
     now = dt.datetime.now(dt.timezone.utc)
     today = now.astimezone(ET).date()
     have = {k.split("|")[0] for k in rows} | checked
@@ -77,8 +80,7 @@ def main(lg):
         data = get(API[lg].format(d.strftime("%Y%m%d")))
         if not data:
             continue
-        if d < today:
-            checked.add(d.isoformat())
+        complete = True
         for ev in data.get("events", []):
             try:
                 comp = (ev.get("competitions") or [{}])[0]
@@ -92,6 +94,14 @@ def main(lg):
                 if not side.get("home") or not side.get("away"):
                     continue
                 odds = (comp.get("odds") or [None])[0]
+                if not odds and state == "post" and ev.get("id"):
+                    # finished games drop their odds from the scoreboard; the game summary keeps them
+                    summ = get(SUMMARY[lg].format(ev["id"]))
+                    pc = (summ or {}).get("pickcenter") or []
+                    odds = pc[0] if pc else None
+                    if summ is None:
+                        complete = False
+                    time.sleep(0.15)
                 if not odds:
                     continue
                 details = str(odds.get("details") or "")
@@ -124,8 +134,10 @@ def main(lg):
                     saved += 1
             except Exception as e:  # noqa: BLE001
                 print("  event parse failed:", e)
+        if d < today and complete:
+            checked.add(d.isoformat())
         time.sleep(0.3)
-    json.dump({"rows": rows, "checked": sorted(checked)}, open(path, "w"), separators=(",", ":"))
+    json.dump({"v": 2, "rows": rows, "checked": sorted(checked)}, open(path, "w"), separators=(",", ":"))
     print(f"spreads {lg}: {saved} team-games updated, {len(rows)} saved")
 
 
